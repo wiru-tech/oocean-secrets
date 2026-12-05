@@ -497,7 +497,7 @@ namespace OceanSecrets.EditorTools
 
             // --- sample pickups (repair parts stay data-only until Stage B2/C)
             int n = 0;
-            foreach (var item in Object.FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include))
+            foreach (var item in Object.FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (item.category != ItemCategory.ResearchSample) continue;
                 var pk = GetOrAdd<CollectiblePickup>(item.gameObject);
@@ -655,7 +655,7 @@ namespace OceanSecrets.EditorTools
             var gate = new Vector3(0f, 2.5f, -24f);        // open water just outside the station gate (StationEntrance_Marker is at z -20.5)
             sb.AppendLine("gate start " + gate + " free=" + Free(gate));
             var nav = Object.FindAnyObjectByType<NavigationRegistry>();
-            foreach (var pk in Object.FindObjectsByType<CollectiblePickup>(FindObjectsInactive.Include))
+            foreach (var pk in Object.FindObjectsByType<CollectiblePickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var item = pk.Item; var target = pk.Point; float reach = pk.radius - 0.2f;
                 bool buried = Physics.CheckSphere(target, 0.08f, ~0, QueryTriggerInteraction.Ignore);
@@ -1043,7 +1043,7 @@ namespace OceanSecrets.EditorTools
             // ---- repair parts: names per story, E pickups (existing meshes/placements)
             var names = new System.Collections.Generic.Dictionary<string, string> { { "part.industrial", "Power Regulator" }, { "part.shipwreck", "Circuit Module" }, { "part.cave", "Generator Coupling" } };
             int n = 0;
-            foreach (var item in Object.FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include))
+            foreach (var item in Object.FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (item.category != ItemCategory.RepairPart) continue;
                 if (names.TryGetValue(item.itemId, out var nm)) { item.displayName = nm; if (nav.TryGet(item.navigationId, out var loc)) loc.displayName = nm; }

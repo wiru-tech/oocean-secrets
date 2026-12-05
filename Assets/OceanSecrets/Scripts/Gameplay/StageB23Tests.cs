@@ -91,9 +91,9 @@ namespace OceanSecrets.Gameplay
             R("O8 HUD bar width follows oxygen", Mathf.Abs(oxHud.fill.anchorMax.x - ox.Normalized) < 0.02f, "bar=" + oxHud.fill.anchorMax.x.ToString("F2") + " o2=" + ox.Normalized.ToString("F2"));
 
             // refills: portable tank near the open-ocean sample
-            var tank = Array.Find(FindObjectsByType<OxygenRefill>(), r => r.tankId == "oxygen.tank1");
-            var station = Array.Find(FindObjectsByType<OxygenRefill>(), r => r.tankId == "oxygen.station");
-            R("O9 6 refill points (5 portable single-use + reusable station)", FindObjectsByType<OxygenRefill>().Length == 6 && tank != null && station != null && station.Unlimited, "count=" + FindObjectsByType<OxygenRefill>().Length);
+            var tank = Array.Find(FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None), r => r.tankId == "oxygen.tank1");
+            var station = Array.Find(FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None), r => r.tankId == "oxygen.station");
+            R("O9 6 refill points (5 portable single-use + reusable station)", FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None).Length == 6 && tank != null && station != null && station.Unlimited, "count=" + FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None).Length);
             var farOrigin = tank.Point + Vector3.up * 6f;
             R("O10 refill refused out of range", !tank.IsEligible(p, farOrigin), "dist=6m");
             Tp(new Vector3(tank.Point.x, tank.Point.y + 1.4f, tank.Point.z)); yield return Wait(1.2f);
@@ -103,11 +103,11 @@ namespace OceanSecrets.Gameplay
             R("O12 E refills by the configured amount (300 s = 41.7 %)", Mathf.Abs(gained * ox.capacitySeconds - 300f) < 2f && tank.UsesLeft == 0, "gained=" + (gained * 100f).ToString("F1") + "% usesLeft=" + tank.UsesLeft);
             float b2 = ox.Seconds; tank.Interact(p);
             R("O13 used tank cannot be reused (no exploit)", Mathf.Approximately(b2, ox.Seconds) && !tank.CanInteract(p), "o2 unchanged");
-            ox.SetNormalized(0.95f); float b3 = ox.Seconds; var t2 = Array.Find(FindObjectsByType<OxygenRefill>(), r => r.tankId == "oxygen.tank2");
+            ox.SetNormalized(0.95f); float b3 = ox.Seconds; var t2 = Array.Find(FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None), r => r.tankId == "oxygen.tank2");
             t2.Interact(p);
             R("O14 refill clamps at capacity", ox.IsFull && t2.UsesLeft == 0 && ox.Seconds <= ox.capacitySeconds, "gained=" + (ox.Seconds - b3).ToString("F0") + "s");
-            int u3 = Array.Find(FindObjectsByType<OxygenRefill>(), r => r.tankId == "oxygen.tank3").UsesLeft;
-            var t3 = Array.Find(FindObjectsByType<OxygenRefill>(), r => r.tankId == "oxygen.tank3"); t3.Interact(p);
+            int u3 = Array.Find(FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None), r => r.tankId == "oxygen.tank3").UsesLeft;
+            var t3 = Array.Find(FindObjectsByType<OxygenRefill>(FindObjectsSortMode.None), r => r.tankId == "oxygen.tank3"); t3.Interact(p);
             R("O15 full oxygen: refill refused without spending the tank", t3.UsesLeft == u3, "usesLeft=" + t3.UsesLeft);
             ox.SetNormalized(0.5f); station.Interact(p); bool f1 = ox.IsFull; ox.SetNormalized(0.5f); station.Interact(p);
             R("O16 station refill reusable, fills to max", f1 && ox.IsFull, St());
@@ -174,7 +174,7 @@ namespace OceanSecrets.Gameplay
             mm.ReportFlag("player.left_station");    // no effect on sequential stage; fast path below uses conditions only through StageB1 tests
             ForceCollectStage();
             yield return Frames(2);
-            var shipItem = Array.Find(FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include), i => i.itemId == "sample.shipwreck");
+            var shipItem = Array.Find(FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None), i => i.itemId == "sample.shipwreck");
             shipItem.Collect(inv); yield return Frames(3); guidance.Refresh(); yield return Frames(2);
             var sm = map.Find("loc.sample.shipwreck");
             R("N19 collected sample marker removed from full map and minimap", !sm.full.gameObject.activeSelf && !sm.mini.gameObject.activeSelf, "full=" + sm.full.gameObject.activeSelf + " mini=" + sm.mini.gameObject.activeSelf);
@@ -182,7 +182,7 @@ namespace OceanSecrets.Gameplay
                 guidance.HasTarget ? guidance.Target.id : "none");
             R("N21 mission progress updated (1 / 5)", hud.progressText.text == "1 / 5", "'" + hud.progressText.text + "'");
             // all collected -> back to station
-            foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include)) if (it.category == ItemCategory.ResearchSample) it.Collect(inv);
+            foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (it.category == ItemCategory.ResearchSample) it.Collect(inv);
             yield return Frames(3); guidance.Refresh(); yield return Frames(2);
             R("N22 all five collected -> guidance to the research station entrance", guidance.HasTarget && guidance.Target.id == "loc.station_entrance" && mm.CurrentStageId == "exp1_return", guidance.HasTarget ? guidance.Target.id : "none");
         }

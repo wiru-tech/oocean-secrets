@@ -95,7 +95,7 @@ namespace OceanSecrets.Gameplay
         IEnumerator GameStateTests()
         {
             log.AppendLine("== A1 GAME STATE");
-            R("A1.1 single GameManager, state Playing after boot", FindObjectsByType<GameManager>().Length == 1 && gm.State == GameState.Playing, "count=" + FindObjectsByType<GameManager>().Length + " state=" + gm.State);
+            R("A1.1 single GameManager, state Playing after boot", FindObjectsByType<GameManager>(FindObjectsSortMode.None).Length == 1 && gm.State == GameState.Playing, "count=" + FindObjectsByType<GameManager>(FindObjectsSortMode.None).Length + " state=" + gm.State);
             R("A1.2 illegal transition Playing->Menu refused", !gm.TryChangeState(GameState.Menu) && gm.State == GameState.Playing, "state=" + gm.State);
             R("A1.3 same-state transition refused", !gm.TryChangeState(GameState.Playing), "transitions=" + gm.TransitionCount);
             int t0 = gm.TransitionCount;
@@ -114,7 +114,7 @@ namespace OceanSecrets.Gameplay
             // duplicate manager guard
             var dup = new GameObject("DuplicateGM").AddComponent<GameManager>();
             yield return Frames(2);
-            R("A1.10 duplicate GameManager destroys itself, Instance unchanged", dup == null && GameManager.Instance == gm && FindObjectsByType<GameManager>().Length == 1, "instances=" + FindObjectsByType<GameManager>().Length);
+            R("A1.10 duplicate GameManager destroys itself, Instance unchanged", dup == null && GameManager.Instance == gm && FindObjectsByType<GameManager>(FindObjectsSortMode.None).Length == 1, "instances=" + FindObjectsByType<GameManager>(FindObjectsSortMode.None).Length);
             // Ending flow (then back is not allowed except Menu) - check table only, restore Playing via Menu is not possible: test on table
             R("A1.11 transition table: Playing->Ending allowed, Ending->Playing not", gm.CanChangeState(GameState.Ending), "canEnding=" + gm.CanChangeState(GameState.Ending));
         }
@@ -141,7 +141,7 @@ namespace OceanSecrets.Gameplay
         {
             log.AppendLine("== A6 UI INPUT");
             var es = FindAnyObjectByType<EventSystem>();
-            R("A6.1 one EventSystem with InputSystemUIInputModule + actions", FindObjectsByType<EventSystem>().Length == 1 && es != null && es.GetComponent<InputSystemUIInputModule>() != null && es.GetComponent<InputSystemUIInputModule>().actionsAsset != null, "count=" + FindObjectsByType<EventSystem>().Length);
+            R("A6.1 one EventSystem with InputSystemUIInputModule + actions", FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length == 1 && es != null && es.GetComponent<InputSystemUIInputModule>() != null && es.GetComponent<InputSystemUIInputModule>().actionsAsset != null, "count=" + FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length);
             R("A6.2 input asset has Map, Flashlight, System/Pause actions", reader.HasMapAction && reader.HasFlashlightAction && reader.HasPauseAction, "map=" + reader.HasMapAction + " flash=" + reader.HasFlashlightAction + " pause=" + reader.HasPauseAction);
             int m0 = mapEvents, f0 = flashEvents;
             reader.TestPressMap(); yield return Frames(3);
@@ -215,7 +215,7 @@ namespace OceanSecrets.Gameplay
             mm.ReportFlag("player.suit_on");
             R("A2.5 completing remaining objective advances to collect stage", mm.StageIndex == 2 && mm.CurrentStage.id == "exp1_collect", "stage=" + mm.StageIndex);
             yield return null;
-            var items = new List<CollectibleItem>(FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include));
+            var items = new List<CollectibleItem>(FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             var ids = new HashSet<string>(); int samples = 0, parts = 0;
             foreach (var c in items) { ids.Add(c.itemId); if (c.category == ItemCategory.ResearchSample) samples++; if (c.category == ItemCategory.RepairPart) parts++; }
             R("A3.1 8 collectibles with unique ids (5 samples, 3 parts)", items.Count == 8 && ids.Count == 8 && samples == 5 && parts == 3, "items=" + items.Count + " unique=" + ids.Count);
@@ -258,7 +258,7 @@ namespace OceanSecrets.Gameplay
             var scaler = hud.GetComponent<CanvasScaler>();
             R("A5.2 CanvasScaler 1280x720, match 0.5, ScaleWithScreenSize", scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize && scaler.referenceResolution == new Vector2(1280, 720) && Mathf.Approximately(scaler.matchWidthOrHeight, 0.5f), "ref=" + (scaler != null ? scaler.referenceResolution.ToString() : "none"));
             R("A5.3 all HUD fields wired", hud.modeText && hud.envText && hud.airlockText && hud.promptText && hud.hintsText && hud.messageText && hud.missionTitleText && hud.objectiveText && hud.progressText && hud.notificationText && hud.oxygenText && hud.flashlightText && hud.minimapSlot && hud.pausePanel, "ok");
-            int canv = FindObjectsByType<Canvas>(FindObjectsInactive.Include).Length; var mmSlot = hud.transform.Find("MinimapSlot");
+            int canv = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length; var mmSlot = hud.transform.Find("MinimapSlot");
             R("A5.4 one HUD canvas + only the minimap isolation sub-canvas (Stage B3)", canv <= 2 && (canv == 1 || (mmSlot != null && mmSlot.GetComponent<Canvas>() != null)), "canvases=" + canv);
             // layout at three resolutions (CanvasScaler math, reference 1280x720, match 0.5)
             string[] names = { "MissionPanel", "StatusPanel", "NotificationPanel", "VitalsPanel", "MinimapSlot" };
@@ -356,8 +356,8 @@ namespace OceanSecrets.Gameplay
         void GuardrailTests()
         {
             log.AppendLine("== A10 GUARDRAILS");
-            R("A10.1 no extra cameras / lights / render textures added (only the Stage C2 flashlight spot: 32 -> 33)", FindObjectsByType<Camera>(FindObjectsInactive.Include).Length == 2 && FindObjectsByType<Light>(FindObjectsInactive.Include).Length == 33,
-                "cameras=" + FindObjectsByType<Camera>(FindObjectsInactive.Include).Length + " lights=" + FindObjectsByType<Light>(FindObjectsInactive.Include).Length);
+            R("A10.1 no extra cameras / lights / render textures added (only the Stage C2 flashlight spot: 32 -> 33)", FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 2 && FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 33,
+                "cameras=" + FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length + " lights=" + FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length);
             int baseI = 0, missionI = 0; foreach (var i in Interactable.Active) { if (i is AirlockPanel || i is AirlockSuitStation || i is ConsoleInteractable) baseI++; else if (i is ResearchTerminal || i is ResearchAnalyzer || i is CollectiblePickup || i is OxygenRefill || i is DiagnosticTerminal || i is FlashlightPickup || i is GeneratorRepair) missionI++; }
             R("A10.2 Interactable registry: 7 baseline + only known mission interactables (terminal, analyzer, uncollected sample pickups)", baseI == 7 && baseI + missionI == Interactable.Active.Count, "baseline=" + baseI + " mission=" + missionI + " total=" + Interactable.Active.Count);
             R("A10.3 quality tier unchanged (PC_Optimized active)", QualitySettings.names[QualitySettings.GetQualityLevel()] == "PC_Optimized", QualitySettings.names[QualitySettings.GetQualityLevel()]);

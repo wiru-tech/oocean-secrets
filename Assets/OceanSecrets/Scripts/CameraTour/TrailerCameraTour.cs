@@ -340,14 +340,14 @@ namespace OceanSecrets.CameraTour
 
         void TakeOverView()
         {
-            foreach (var c in FindObjectsByType<Camera>(FindObjectsInactive.Exclude))
+            foreach (var c in FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (c != tourCamera) c.enabled = false;
-            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude))
+            foreach (var l in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (l.gameObject != gameObject) l.enabled = false;
             var myScene = gameObject.scene;
-            foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (l.gameObject.scene != myScene) l.gameObject.SetActive(false);
-            foreach (var v in FindObjectsByType<Volume>(FindObjectsInactive.Exclude))
+            foreach (var v in FindObjectsByType<Volume>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 if (v.gameObject.scene != myScene) v.gameObject.SetActive(false);
         }
 

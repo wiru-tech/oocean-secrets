@@ -78,7 +78,7 @@ namespace OceanSecrets.Gameplay
             hud = FindAnyObjectByType<GameplayHUD>(); p = FindAnyObjectByType<PlayerController>(); cc = p.GetComponent<CharacterController>(); reader = p.GetComponent<PlayerInputReader>();
             interactor = p.GetComponent<PlayerInteractor>(); ac = FindAnyObjectByType<AirlockController>(); terminal = FindAnyObjectByType<ResearchTerminal>(); analyzer = FindAnyObjectByType<ResearchAnalyzer>();
             panel = FindAnyObjectByType<ResearchPanelUI>(); guidance = FindAnyObjectByType<ObjectiveGuidance>(); guideUi = FindAnyObjectByType<GuidanceIndicatorUI>(); cam = FindAnyObjectByType<ThirdPersonCamera>();
-            pickups.AddRange(FindObjectsByType<CollectiblePickup>(FindObjectsInactive.Include));
+            pickups.AddRange(FindObjectsByType<CollectiblePickup>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             int run = 1; string cf = "Temp/stageB1_run.txt"; if (File.Exists(cf)) int.TryParse(File.ReadAllText(cf), out run); File.WriteAllText(cf, (run + 1).ToString());
             log.AppendLine("STAGE B1 TESTS run#" + run + " (real interaction pipeline via E test hook + real airlock; teleport between stations - NOT physical traversal, NOT physical keyboard)");
             R("B0 systems wired", gm && mm && inv && nav && hud && terminal && analyzer && panel && guidance && guideUi && pickups.Count == 5 && FindAnyObjectByType<StoryProgressBridge>() != null,
@@ -97,7 +97,7 @@ namespace OceanSecrets.Gameplay
             log.AppendLine("== B9 LIFECYCLE");
             R("B9.1 event listeners unchanged during the run (no leaks)", GameplayEvents.StageASubscriberCount == baseSubs, "now=" + GameplayEvents.StageASubscriberCount + " start=" + baseSubs);
             R("B9.2 HUD message listener count 1", GameplayEvents.MessageSubscriberCount == 1, "subs=" + GameplayEvents.MessageSubscriberCount);
-            R("B9.3 single GameManager, Playing, no modal left open, timeScale 1", FindObjectsByType<GameManager>().Length == 1 && gm.State == GameState.Playing && !gm.IsModalOpen && Time.timeScale == 1f, "state=" + gm.State + " modals=" + gm.ModalCount);
+            R("B9.3 single GameManager, Playing, no modal left open, timeScale 1", FindObjectsByType<GameManager>(FindObjectsSortMode.None).Length == 1 && gm.State == GameState.Playing && !gm.IsModalOpen && Time.timeScale == 1f, "state=" + gm.State + " modals=" + gm.ModalCount);
             R("B9.4 zero console errors", errors == 0, "errors=" + errors);
             Finish(run);
         }

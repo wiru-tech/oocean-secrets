@@ -72,7 +72,7 @@ namespace OceanSecrets.Gameplay
             R("C1.1 analysis cannot start before the samples are deposited", !analysis.CanStart && analysis.State == AnalysisState.Idle, "stage=" + mm.CurrentStageId);
             mm.ReportFlag("terminal.research_checked");
             foreach (var c in new[] { StoryProgressBridge.InAirlock, StoryProgressBridge.InnerClosedInside, StoryProgressBridge.SuitOn, StoryProgressBridge.Flooded, StoryProgressBridge.OuterOpen, StoryProgressBridge.InOcean }) mm.ReportCondition(c);
-            foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include)) if (it.category == ItemCategory.ResearchSample) it.Collect(inv);
+            foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (it.category == ItemCategory.ResearchSample) it.Collect(inv);
             mm.ReportCondition(StoryProgressBridge.InStation); mm.ReportCondition(StoryProgressBridge.SuitOff);
             yield return Frames(2);
             R("C1.2 fast-forward reached the deposit objective with 5 samples", Obj == "ret.deposit" && inv.CountOf(ItemCategory.ResearchSample) == 5, "obj=" + Obj);
@@ -145,7 +145,7 @@ namespace OceanSecrets.Gameplay
             // ---- compatibility
             var rp = map.Find("loc.part.cave");
             R("C4.1 repair-part markers still locked (Stage D not active)", rp != null && !rp.button.interactable, "interactable=" + (rp != null && rp.button.interactable));
-            bool ids = inv.HasFlashlight; foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include)) if (it.category == ItemCategory.ResearchSample && !inv.HasCollected(it.itemId)) ids = false;
+            bool ids = inv.HasFlashlight; foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (it.category == ItemCategory.ResearchSample && !inv.HasCollected(it.itemId)) ids = false;
             R("C4.2 inventory intact (5 sample records + flashlight), airlock DryReady, oxygen full and not draining in the lab", ids && ac.State == AirlockState.DryReady && ox.IsFull && !ox.IsDraining, ac.Describe());
             p.TrySetAppearance(PlayerMode.Diver, out _); Tp(new Vector3(0f, 2.3f, -26f)); yield return Wait(0.5f);
             if (p.Movement == MovementMode.Walking) { reader.TestPressToggle(); yield return Wait(0.6f); }

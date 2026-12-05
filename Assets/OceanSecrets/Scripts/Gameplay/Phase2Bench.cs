@@ -141,7 +141,7 @@ namespace OceanSecrets.Gameplay
             {
                 // disable all point lights (bottleneck isolation only)
                 string grp = opts["lightsOff"];
-                foreach (var l in FindObjectsByType<Light>())
+                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 {
                     if (l.type != LightType.Point || !l.enabled) continue;
                     if (grp != "1" && (l.transform.parent == null || l.transform.parent.name.IndexOf(grp, StringComparison.OrdinalIgnoreCase) < 0)) continue;
@@ -150,12 +150,12 @@ namespace OceanSecrets.Gameplay
             }
             if (Has("shadowCastersOff"))
             {
-                foreach (var r in FindObjectsByType<Renderer>())
+                foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                     if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) { var rr = r; var m = rr.shadowCastingMode; rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; restore.Add(() => rr.shadowCastingMode = m); }
             }
             if (Has("terrainColliderOff"))
             {
-                foreach (var c in FindObjectsByType<MeshCollider>()) if (c.name.StartsWith("COL_Terrain") || c.name == "Terrain_Ocean") { var cc2 = c; cc2.enabled = false; restore.Add(() => cc2.enabled = true); }
+                foreach (var c in FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)) if (c.name.StartsWith("COL_Terrain") || c.name == "Terrain_Ocean") { var cc2 = c; cc2.enabled = false; restore.Add(() => cc2.enabled = true); }
             }
             log.AppendLine("overrides: " + (optsRaw.Length == 0 ? "(none)" : optsRaw));
         }

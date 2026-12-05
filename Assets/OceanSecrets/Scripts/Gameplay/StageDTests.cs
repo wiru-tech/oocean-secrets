@@ -77,7 +77,7 @@ namespace OceanSecrets.Gameplay
             analyzer = FindAnyObjectByType<ResearchAnalyzer>(); analysis = FindAnyObjectByType<ResearchAnalysis>(); power = FindAnyObjectByType<PowerFailureController>(); gen = FindAnyObjectByType<GeneratorRepair>();
             panel = FindAnyObjectByType<ResearchPanelUI>(); hud = FindAnyObjectByType<GameplayHUD>(); ac = FindAnyObjectByType<AirlockController>(); ox = FindAnyObjectByType<OxygenManager>();
             map = FindAnyObjectByType<NavigationMapUI>(); guidance = FindAnyObjectByType<ObjectiveGuidance>(); nav = FindAnyObjectByType<NavigationRegistry>(); fl = FindAnyObjectByType<FlashlightController>();
-            foreach (var pk in FindObjectsByType<CollectiblePickup>(FindObjectsInactive.Include)) if (pk.Item.category == ItemCategory.RepairPart) parts.Add(pk);
+            foreach (var pk in FindObjectsByType<CollectiblePickup>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (pk.Item.category == ItemCategory.RepairPart) parts.Add(pk);
             int run = 1; string cf = "Temp/stageD_run.txt"; if (File.Exists(cf)) int.TryParse(File.ReadAllText(cf), out run); File.WriteAllText(cf, (run + 1).ToString());
             log.AppendLine("STAGE D1+D2 TESTS run#" + run + " (API fast-forward to the diagnostics, then real suit station + E/M hooks + UI onClick + teleports; NOT physical input, NOT traversal)");
             R("S0 systems wired", gen != null && gen.power == power && panel.actionButton != null && parts.Count == 3, "parts=" + parts.Count + " gen=" + (gen != null) + " action=" + (panel.actionButton != null));
@@ -88,7 +88,7 @@ namespace OceanSecrets.Gameplay
             // ---- fast-forward through B1 + C (covered by their own suites)
             mm.ReportFlag("terminal.research_checked");
             foreach (var c in new[] { StoryProgressBridge.InAirlock, StoryProgressBridge.InnerClosedInside, StoryProgressBridge.SuitOn, StoryProgressBridge.Flooded, StoryProgressBridge.OuterOpen, StoryProgressBridge.InOcean }) mm.ReportCondition(c);
-            foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include)) if (it.category == ItemCategory.ResearchSample) it.Collect(inv);
+            foreach (var it in FindObjectsByType<CollectibleItem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (it.category == ItemCategory.ResearchSample) it.Collect(inv);
             mm.ReportCondition(StoryProgressBridge.InStation); mm.ReportCondition(StoryProgressBridge.SuitOff);
             analyzer.Deposit(); panel.Close(); yield return Frames(2);
             analysis.Begin(); yield return Wait(2.5f); panel.Close(); yield return Frames(2);
