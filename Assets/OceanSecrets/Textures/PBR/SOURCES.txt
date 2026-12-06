@@ -1,0 +1,2 @@
+Textures from https://ambientcg.com (CC0 1.0), 1K-JPG packs: Ground054, Gravel023, MetalPlates006, Rust004, Moss002, DiamondPlate008C (interior floors), Metal032 (wall relief).
+Only the maps used by the OceanSecrets/Seabed and OceanSecrets/StationHull shaders are kept.

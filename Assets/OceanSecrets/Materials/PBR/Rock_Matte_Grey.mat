@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Rock_Matte_Grey
+  m_Shader: {fileID: 4800000, guid: 5d7e17bcfe6da1c45949c4e57ecb7aa1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 514f15c11a8e8c14d9b77b40c0231a13, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _GlowPulse: 1.2
+    - _Height: 1
+    - _Pattern: 0
+    - _PatternDepth: 0.012
+    - _PatternScale: 20
+    - _PatternShade: 0.5
+    - _SelfLight: 0.1
+    - _Smoothness: 0.08
+    - _SwayAmount: 0
+    - _SwaySpeed: 1
+    - _SwayWave: 1
+    - _Tile: 2.2
+    - _Translucency: 0
+    m_Colors:
+    - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
+    - _Tint: {r: 1.6, g: 1.58, b: 1.52, a: 1}
+    - _TipColor: {r: 1.6, g: 1.58, b: 1.52, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

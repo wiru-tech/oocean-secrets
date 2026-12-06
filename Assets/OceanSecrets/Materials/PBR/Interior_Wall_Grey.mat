@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Interior_Wall_Grey
+  m_Shader: {fileID: 4800000, guid: 6ee0c8ff7b122994bbf2184a32da7317, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: e93f1f8303733404caa06e3f70a3a74d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 236aa18da4a8df74b80503a92b0b88cb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RoughMap:
+        m_Texture: {fileID: 2800000, guid: 975f75cfa7b5c34448f40337c2a0aa7b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CeilingY: 4.22
+    - _Detail: 0.22
+    - _EdgeDirt: 0.6
+    - _FloorY: 0.52
+    - _HeatAmount: 0
+    - _Metallic: 0.05
+    - _NormalStrength: 0.5
+    - _OilAmount: 0
+    - _PanelWidth: 1.2
+    - _ScreenGlow: 0
+    - _ScuffAmount: 0
+    - _Smoothness: 0.35
+    - _Tile: 2
+    m_Colors:
+    - _DirtColor: {r: 0.21999997, g: 0.18999997, b: 0.14999998, a: 1}
+    - _Heat0: {r: 0, g: 0, b: 0, a: 0}
+    - _Heat1: {r: 0, g: 0, b: 0, a: 0}
+    - _Heat2: {r: 0, g: 0, b: 0, a: 0}
+    - _RoomRect: {r: 0, g: 0, b: 0, a: 0}
+    - _Screen0: {r: 0, g: 0, b: 0, a: 0}
+    - _Screen1: {r: 0, g: 0, b: 0, a: 0}
+    - _Screen2: {r: 0, g: 0, b: 0, a: 0}
+    - _ScreenColor: {r: 0.15, g: 0.75, b: 1, a: 1}
+    - _SootRect: {r: -17.7, g: 4.7999997, b: 0.20000228, a: 17.700003}
+    - _Tint: {r: 0.68, g: 0.74, b: 0.8, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

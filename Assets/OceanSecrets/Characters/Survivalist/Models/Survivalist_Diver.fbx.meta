@@ -58,17 +58,17 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Mat_Military_Eyes_1
-    second: {fileID: 2100000, guid: d2597d236b82606429a6b105ebaca1c7, type: 2}
+    second: {fileID: 2100000, guid: 19bda7ef5e5f415dad966ad2f4a5b0b9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Mat_Military_Hands_1
-    second: {fileID: 2100000, guid: 783219dea1a267b46b5cb22cfc843e5c, type: 2}
+    second: {fileID: 2100000, guid: a81c220cb0764bdf9d61df0103c8f973, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Mat_Military_Head_1
-    second: {fileID: 2100000, guid: e4a33c71948b6a846b08d647bb62280c, type: 2}
+    second: {fileID: 2100000, guid: ba50df90e1804affaf6ac08ecaf1258b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

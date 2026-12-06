@@ -118,8 +118,8 @@ namespace OceanSecrets.Gameplay
                 {
                     case NavCategory.Station: c = StationWhite; size = 18f; circle = false; break;
                     case NavCategory.Landmark: c = LandmarkCyan; size = 12f; circle = false; rot = 45f; break;
-                    case NavCategory.ResearchSample: c = SampleBlue; size = 14f; break;
-                    case NavCategory.RepairPart: c = RepairOrange; size = 14f; circle = false; rot = 45f; break;
+                    case NavCategory.ResearchSample: c = SampleBlue; size = 22f; break;
+                    case NavCategory.RepairPart: c = RepairOrange; size = 20f; circle = false; rot = 45f; break;
                     default: c = OxygenGreen; size = 9f; break;
                 }
                 if (fullMap != null)
@@ -131,12 +131,12 @@ namespace OceanSecrets.Gameplay
                     m.button = img.gameObject.AddComponent<Button>();
                     var nav = m.button.navigation; nav.mode = Navigation.Mode.None; m.button.navigation = nav;
                     var captured = loc; m.button.onClick.AddListener(() => Select(captured));
-                    if (loc.category == NavCategory.Station || loc.category == NavCategory.Landmark)
+                    if (loc.category == NavCategory.Station || loc.category == NavCategory.Landmark || loc.category == NavCategory.ResearchSample)
                     {
                         var lgo = new GameObject("Label", typeof(RectTransform));
                         var lrt = (RectTransform)lgo.transform; lrt.SetParent(m.full, false); lrt.localRotation = Quaternion.Euler(0, 0, -rot);
                         lrt.anchoredPosition = new Vector2(0f, -16f); lrt.sizeDelta = new Vector2(150f, 18f);
-                        var t = lgo.AddComponent<TextMeshProUGUI>(); t.text = loc.displayName.ToUpperInvariant(); t.fontSize = 12; t.alignment = TextAlignmentOptions.Center; t.color = c; t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.NoWrap;
+                        var t = lgo.AddComponent<TextMeshProUGUI>(); t.text = loc.displayName.ToUpperInvariant(); t.fontSize = loc.category == NavCategory.ResearchSample ? 11 : 12; t.alignment = TextAlignmentOptions.Center; t.color = c; t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.NoWrap;
                     }
                 }
                 if (minimapMap != null && loc.category != NavCategory.Landmark)
@@ -211,7 +211,7 @@ namespace OceanSecrets.Gameplay
         {
             if (guidance == null || loc == null || IsLocked(loc)) return;
             if (guidance.ManualTarget == loc) guidance.ClearManualTarget();
-            else guidance.SetManualTarget(loc);
+            else { guidance.SetManualTarget(loc); OceanSecrets.Audio.AudioManager.Sfx("waypoint"); }
             UpdateInfo();
         }
 
@@ -266,6 +266,14 @@ namespace OceanSecrets.Gameplay
                     if (d.magnitude > r) d = d.normalized * r;      // clamp to the minimap edge (off-screen waypoint)
                     if ((minimapWaypoint.anchoredPosition - d).sqrMagnitude > 0.01f) minimapWaypoint.anchoredPosition = d;
                 }
+            }
+            // samples and parts pulse on the maps so they catch the eye
+            float pulse = 1f + 0.22f * Mathf.Sin(Time.unscaledTime * 4f);
+            foreach (var m in Markers)
+            {
+                if (m.loc.category != NavCategory.ResearchSample && m.loc.category != NavCategory.RepairPart) continue;
+                if (m.full != null && m.full.gameObject.activeSelf) m.full.localScale = Vector3.one * pulse;
+                if (m.mini != null && m.mini.gameObject.activeSelf) m.mini.localScale = Vector3.one * pulse;
             }
             if (IsOpen)
             {

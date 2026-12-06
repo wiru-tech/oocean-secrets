@@ -7,13 +7,15 @@ using UnityEngine;
 namespace OceanSecrets.EditorTools
 {
     /// <summary>
-    /// Windows x86-64 build helper (Phase 2). Only the gameplay scene is built; Showcase/MainScene are never touched.
+    /// Windows x86-64 build helper (Phase 2). Builds splash, main menu and gameplay; Showcase/MainScene are never touched.
     /// Menu: OceanSecrets/Build/...   Scripted: Phase2Build.Build(outputFolder, development).
     /// Results are written to Builds/_last_build_result.txt so asynchronous (delayCall) builds can be checked from outside the Editor.
     /// </summary>
     public static class Phase2Build
     {
         public const string GameplayScene = "Assets/OceanSecrets/Scenes/OceanSecrets_Gameplay.unity";
+        /// <summary>Scenes in a build, in launch order.</summary>
+        static readonly string[] BuildScenes = { "Assets/OceanSecrets/Scenes/OceanSecrets_Splash.unity", "Assets/OceanSecrets/Scenes/OceanSecrets_MainMenu.unity", GameplayScene };
         public const string ReleaseDir = "Builds/Windows/OceanSecrets_Phase2";
 
         [MenuItem("OceanSecrets/Build/Windows Release (Phase 2)")]
@@ -22,10 +24,10 @@ namespace OceanSecrets.EditorTools
         [MenuItem("OceanSecrets/Build/Windows Development (profiling)")]
         public static void BuildDev() { Build("Builds/Windows/OceanSecrets_Phase2_Dev", true); }
 
-        /// <summary>Makes the gameplay scene the only scene in the Build Settings.</summary>
+        /// <summary>Sets the Build Settings to the splash, main menu and gameplay scenes.</summary>
         public static void ApplyBuildSettings()
         {
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(GameplayScene, true) };
+            EditorBuildSettings.scenes = System.Array.ConvertAll(BuildScenes, path => new EditorBuildSettingsScene(path, true));
         }
 
         public static string Build(string outDir, bool development)
@@ -34,7 +36,7 @@ namespace OceanSecrets.EditorTools
             Directory.CreateDirectory(outDir);
             var opts = new BuildPlayerOptions
             {
-                scenes = new[] { GameplayScene },
+                scenes = BuildScenes,
                 locationPathName = outDir + "/OceanSecrets.exe",
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,

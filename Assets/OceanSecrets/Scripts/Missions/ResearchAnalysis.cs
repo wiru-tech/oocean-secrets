@@ -111,6 +111,14 @@ namespace OceanSecrets.Gameplay
             if (missions != null) missions.ReportFlag(CompleteFlag);
             GameplayEvents.Notify("RESEARCH ANALYSIS COMPLETE", 4f);
             RefreshPanel();
+            ShowDiscoveryResult();
+        }
+
+        void ShowDiscoveryResult()
+        {
+            var result = GetComponent<DiscoveryResultUI>();
+            if (result == null) result = gameObject.AddComponent<DiscoveryResultUI>();
+            result.Request(missions, panel);
         }
 
         public string Bar()

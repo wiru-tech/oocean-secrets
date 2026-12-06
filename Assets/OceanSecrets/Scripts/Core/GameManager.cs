@@ -51,6 +51,8 @@ namespace OceanSecrets.Gameplay
         {
             if (Instance != null && Instance != this) { Debug.LogWarning("[GameManager] Duplicate instance destroyed.", this); Destroy(gameObject); return; }
             Instance = this;
+            if (GetComponent<ScoreManager>() == null) gameObject.AddComponent<ScoreManager>();         // time, retries, rank
+            if (GetComponent<EndingCinematic>() == null) gameObject.AddComponent<EndingCinematic>();   // plays on GameState.Ending
             // one-time reference resolution (no per-frame searches)
             if (player == null) player = FindAnyObjectByType<PlayerController>();
             if (input == null && player != null) input = player.GetComponent<PlayerInputReader>();
@@ -81,6 +83,9 @@ namespace OceanSecrets.Gameplay
         {
             if (Instance != this) return;
             if (initialState == GameState.Playing) SpawnPlayer();
+            // a fresh game opens with the cinematic (Intro); it hands over to Playing when it is done
+            var opening = initialState == GameState.Playing ? FindAnyObjectByType<CinematicManager>() : null;
+            if (opening != null && opening.ShouldPlay() && TryChangeState(GameState.Intro)) { opening.Begin(this); return; }
             TryChangeState(initialState);
         }
 

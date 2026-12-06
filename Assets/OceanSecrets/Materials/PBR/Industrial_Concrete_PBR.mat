@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Industrial_Concrete_PBR
+  m_Shader: {fileID: 4800000, guid: 444dd04d5c10e5c4bb50325effc7f82d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AlgaeMap:
+        m_Texture: {fileID: 2800000, guid: 53e895146caea9043b385961d60b4765, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetalMap:
+        m_Texture: {fileID: 2800000, guid: 4d4d3f86629b9fd499189b210d639329, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetalMetallic:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetalNormal:
+        m_Texture: {fileID: 2800000, guid: acae2d5e53b1f1f4abb82a4e514cfe04, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetalRoughness:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RustMap:
+        m_Texture: {fileID: 2800000, guid: 305c51621c0a58240b2ab9d4e56a28d8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlgaeHeight: 2.2
+    - _BarnacleAmount: 0.45
+    - _Metallic: 0
+    - _NormalStrength: 1
+    - _RustAmount: 0.8
+    - _Smoothness: 0.5
+    - _Tile: 3.5
+    m_Colors:
+    - _AlgaeTint: {r: 0.85, g: 0.95, b: 0.75, a: 1}
+    - _RustTint: {r: 1.3, g: 1, b: 0.8, a: 1}
+    - _StationCenter: {r: 0, g: -1.5, b: -90, a: 0}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

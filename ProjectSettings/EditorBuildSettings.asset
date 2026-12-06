@@ -6,8 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/OceanSecrets/Scenes/OceanSecrets_Splash.unity
+    guid: b3b24c149b5c853488b0a309d016676a
+  - enabled: 1
+    path: Assets/OceanSecrets/Scenes/OceanSecrets_MainMenu.unity
+    guid: ec4aaa9bbbfa57447b9a66e523087c02
+  - enabled: 1
     path: Assets/OceanSecrets/Scenes/OceanSecrets_Gameplay.unity
     guid: 61671bd8d4821e846962181575a614cf
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_UseUCBPForAssetBundles: 0
