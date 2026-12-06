@@ -27,10 +27,12 @@
   "Station_Blocks": 448,
   "Station_BlockWindows": 360,
   "Station_DomeFrames2": 1146,
+  "Station_WallDetail": 468,
+  "Station_Coral": 1200,
   "Station_Barnacles": 3848,
   "Station_Windows": 192
  },
- "total": 21226,
+ "total": 22894,
  "lights": {
   "dome": [
    [

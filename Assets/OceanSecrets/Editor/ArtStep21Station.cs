@@ -71,6 +71,7 @@ namespace OceanSecrets.EditorTools
                 { "MAT_WindowGlass", Load("Assets/OceanSecrets/Materials/Reinforced_Glass.mat") },
                 { "MAT_Lights", Load("Assets/OceanSecrets/Materials/Emissive_Cyan_Light.mat") },
                 { "MAT_EntryRamp", Load("Assets/OceanSecrets/Materials/Industrial_Concrete.mat") },
+                { "MAT_Coral", Load("Assets/OceanSecrets/Materials/Station/MAT_Coral.mat") },
             };
             foreach (var kv in map)
             {

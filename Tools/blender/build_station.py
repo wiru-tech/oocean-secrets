@@ -12,7 +12,7 @@ random.seed(7)
 MATS = {
     "MAT_HullMetal": (0.45, 0.5, 0.55, 1), "MAT_GlassDome": (0.4, 0.9, 1.0, 1), "MAT_RustLower": (0.5, 0.25, 0.12, 1),
     "MAT_Pipes": (0.25, 0.3, 0.33, 1), "MAT_WarningStripe": (0.9, 0.7, 0.05, 1), "MAT_WindowGlass": (0.2, 0.8, 0.9, 1),
-    "MAT_Lights": (0.0, 1.0, 0.8, 1), "MAT_EntryRamp": (0.35, 0.35, 0.38, 1),
+    "MAT_Lights": (0.0, 1.0, 0.8, 1), "MAT_EntryRamp": (0.35, 0.35, 0.38, 1), "MAT_Coral": (0.4, 1.0, 0.5, 1),
 }
 mat_cache = {}
 def material(name):
@@ -349,6 +349,36 @@ for sx in (-1, 1):                              # spires on the steps
     blk.lathe([(0.1, 9.5), (0.06, 12.8)], 6, (sx * 3.6, 10.5, 0), cap_end=True, mat="MAT_HullMetal")
     blk.lathe([(0.1, 12.8), (0.1, 13.0)], 6, (sx * 3.6, 10.5, 0), cap_end=True, mat="MAT_Lights")
 done(blk); done(blk_win); done(ribs3)
+
+# ---- V4 detail: wall pilasters/rails, glowing coral clumps around the base
+wallm = MB("Station_WallDetail"); coral = MB("Station_Coral")
+for (axis, sgn) in (('x', -1), ('x', 1), ('y', -1), ('y', 1)):
+    for i in range(-4, 5):
+        t = i * 4.0
+        if axis == 'y' and sgn == -1 and abs(t) < 4.5: continue       # entrance
+        if axis == 'x' and abs(t) < 2.6: continue                     # tunnels
+        p = (sgn * 17.62, t) if axis == 'x' else (t, sgn * 17.62)
+        sz = (0.3, 0.5, 4.0) if axis == 'x' else (0.5, 0.3, 4.0)
+        wallm.box((p[0], p[1], 2.35), sz, "MAT_HullMetal")
+    for zr, mm in ((1.0, "MAT_Pipes"), (3.9, "MAT_Lights")):
+        if axis == 'x':
+            wallm.box((sgn * 17.58, 0, zr), (0.1, 34.0, 0.08), mm)
+        else:
+            wallm.box((0, sgn * 17.58, zr), (34.0, 0.1, 0.08), mm)
+done(wallm)
+for n in range(26):
+    ang = random.uniform(0, 2 * math.pi)
+    rr = random.uniform(19.5, 23.0)
+    cx, cy = rr * math.cos(ang) * 0.95, rr * math.sin(ang) * 0.95
+    if cy < -17 and abs(cx) < 6: continue
+    if abs(cy) < 3.5 and abs(cx) > 16: continue
+    for b in range(3):
+        h = random.uniform(0.7, 1.6)
+        bx, by = cx + random.uniform(-0.5, 0.5), cy + random.uniform(-0.5, 0.5)
+        pts = [(bx, by, SEABED), (bx + random.uniform(-0.2, 0.2), by + random.uniform(-0.2, 0.2), SEABED + h * 0.5),
+               (bx + random.uniform(-0.4, 0.4), by + random.uniform(-0.4, 0.4), SEABED + h)]
+        coral.tube(pts, random.uniform(0.05, 0.09), 4, "MAT_Coral")
+done(coral)
 
 # ================================================================ BARNACLES + rust patches on the lower parts
 bar = MB("Station_Barnacles")

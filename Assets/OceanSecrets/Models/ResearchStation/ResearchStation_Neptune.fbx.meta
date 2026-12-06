@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MAT_Coral
+    second: {fileID: 2100000, guid: b43cb92df85e97f4b896d9000387f8a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MAT_EntryRamp
     second: {fileID: 2100000, guid: f5bc5dbff7c2d8a499a4ca934e5a3f4b, type: 2}
   - first:
