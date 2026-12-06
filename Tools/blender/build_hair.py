@@ -7,7 +7,7 @@ MATS.update({"MAT_Hair": (0.12, 0.08, 0.05, 1)})
 RX, RY, RZ = 0.118, 0.132, 0.12
 def tmax(phi):                      # how far down the hair reaches (radians from the crown): short at the forehead, long at the nape
     c = math.cos(phi)               # 1 = front, -1 = back
-    return math.radians(72 + (1 - c) * 0.5 * 58 if c < 0.9 else 60)
+    return math.radians(46 + 20 * min(1.0, max(0.0, (0.95 - c) / 0.45)) + max(0.0, 0.5 - c) * 40)
 def P(theta, phi, push=1.0):
     return (RX * push * math.sin(theta) * math.sin(phi), RY * push * math.sin(theta) * math.cos(phi) * (1 + 0.0), RZ * push * math.cos(theta))
 hair = MB("Player_Hair")
@@ -41,7 +41,7 @@ for n in range(9):
     phi = math.radians(random.uniform(-38, 38))
     pts = []
     for s in range(5):
-        th = math.radians(8 + s * 12)
+        th = math.radians(6 + s * 8)
         pts.append(P(th, phi + 0.05 * s, 1.05 + 0.03 * s))
     hair.tube(pts, 0.007, 3, "MAT_Hair")
 done(hair)
