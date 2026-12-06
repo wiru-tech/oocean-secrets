@@ -65,7 +65,14 @@ namespace OceanSecrets.Gameplay
                 if (inside && !near)
                 {
                     bool ready = pickup.CanInteract(null);
-                    GameplayEvents.Notify(ready ? "Sample nearby - swim closer (about 4 m) and press E" : item.displayName + " is here - not needed yet", 3f);
+                    if (ready) GameplayEvents.Notify("Sample nearby - swim closer (about 4 m) and press E", 3f);
+                    else
+                    {
+                        // tell the player what the mission wants first, instead of a silent "nothing happens"
+                        var missions = pickup.missions != null ? pickup.missions : FindFirstObjectByType<MissionManager>();
+                        var objective = missions != null ? missions.CurrentObjective : null;
+                        GameplayEvents.Notify(item.displayName + " can not be taken yet. First: " + (objective != null ? objective.description : "follow the mission"), 5f);
+                    }
                 }
                 near = inside;
             }
