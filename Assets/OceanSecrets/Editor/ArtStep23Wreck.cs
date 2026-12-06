@@ -62,6 +62,25 @@ namespace OceanSecrets.EditorTools
             return m;
         }
 
+        /// <summary>Planks with rust staining, algae and barnacles that grow with height above the seabed (the project's StationHull shader).</summary>
+        static Material Grown()
+        {
+            var m = ArtStep1Textures.MaterialAt("Wreck_WoodGrown", "OceanSecrets/StationHull");
+            m.SetTexture("_MetalMap", Tex("Planks_Color.jpg", false));
+            m.SetTexture("_MetalNormal", Tex("Planks_Normal.jpg", true));
+            m.SetTexture("_RustMap", Tex("Rust_Color.jpg", false));
+            var algae = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/OceanSecrets/Textures/Marine_Growth_BaseColor.png");
+            if (algae != null) m.SetTexture("_AlgaeMap", algae);
+            m.SetColor("_Tint", new Color(0.7f, 0.66f, 0.6f));
+            m.SetFloat("_Tile", 5f); m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 0.15f);
+            m.SetFloat("_RustAmount", 0.5f); m.SetColor("_RustTint", new Color(1.1f, 0.8f, 0.6f));
+            m.SetFloat("_AlgaeHeight", 6f); m.SetColor("_AlgaeTint", new Color(0.55f, 0.85f, 0.5f));
+            m.SetFloat("_BarnacleAmount", 0.7f);
+            m.SetVector("_StationCenter", new Vector4(88f, -2.5f, 0f, 0f));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         public static string Run()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "[ArtStep23] stop Play mode first";
@@ -77,7 +96,7 @@ namespace OceanSecrets.EditorTools
             importer.importCameras = false; importer.importLights = false;
             var map = new Dictionary<string, Material>
             {
-                { "MAT_WreckWood", Pbr("MAT_WreckWood", "Planks_Color.jpg", "Planks_Normal.jpg", new Color(0.62f, 0.58f, 0.52f), 0.12f, Vector2.one) },
+                { "MAT_WreckWood", Grown() },
                 { "MAT_WreckRope", Pbr("MAT_WreckRope", "Rope_Color.jpg", "Rope_Normal.jpg", new Color(0.7f, 0.65f, 0.55f), 0.05f, new Vector2(1f, 1f)) },
                 { "MAT_WreckKelp", Make("MAT_WreckKelp", new Color(0.18f, 0.5f, 0.2f), 0.2f, new Color(0.05f, 0.25f, 0.08f)) },
             };

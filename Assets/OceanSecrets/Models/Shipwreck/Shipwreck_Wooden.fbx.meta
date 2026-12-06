@@ -18,7 +18,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: MAT_WreckWood
-    second: {fileID: 2100000, guid: f5c4cda00297b3141bcbc7b11b2002e0, type: 2}
+    second: {fileID: 2100000, guid: 990dff556e9d24b43bba086939118753, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
