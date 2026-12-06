@@ -71,11 +71,11 @@ namespace OceanSecrets.EditorTools
             m.SetTexture("_RustMap", Tex("Rust_Color.jpg", false));
             var algae = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/OceanSecrets/Textures/Marine_Growth_BaseColor.png");
             if (algae != null) m.SetTexture("_AlgaeMap", algae);
-            m.SetColor("_Tint", new Color(0.7f, 0.66f, 0.6f));
+            m.SetColor("_Tint", new Color(0.3f, 0.24f, 0.18f));
             m.SetFloat("_Tile", 5f); m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 0.15f);
-            m.SetFloat("_RustAmount", 0.5f); m.SetColor("_RustTint", new Color(1.1f, 0.8f, 0.6f));
-            m.SetFloat("_AlgaeHeight", 6f); m.SetColor("_AlgaeTint", new Color(0.55f, 0.85f, 0.5f));
-            m.SetFloat("_BarnacleAmount", 0.7f);
+            m.SetFloat("_RustAmount", 0.6f); m.SetColor("_RustTint", new Color(1.1f, 0.8f, 0.6f));
+            m.SetFloat("_AlgaeHeight", 2f); m.SetColor("_AlgaeTint", new Color(0.55f, 0.85f, 0.5f));
+            m.SetFloat("_BarnacleAmount", 0.4f);
             m.SetVector("_StationCenter", new Vector4(88f, -2.5f, 0f, 0f));
             EditorUtility.SetDirty(m);
             return m;
@@ -120,7 +120,11 @@ namespace OceanSecrets.EditorTools
             inst.transform.localPosition = reference.localPosition;
             inst.transform.localRotation = reference.localRotation;
             inst.transform.localScale = reference.localScale;
-            foreach (var r in inst.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+            foreach (var r in inst.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.sharedMaterials = r.sharedMaterials.Select(m => m != null && map.TryGetValue(m.name, out var real) ? real : m).ToArray();      // the importer remap alone does not stick for these
+            }
             // the old steel ship stays as invisible collision; the wooden hull replaces what the player sees
             int hidden = 0;
             foreach (var r in reference.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("Ship_"))) { r.enabled = false; hidden++; }

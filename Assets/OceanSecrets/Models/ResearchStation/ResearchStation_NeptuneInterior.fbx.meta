@@ -33,7 +33,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: MAT_IntHull
-    second: {fileID: 2100000, guid: cf0efdb3c321ce5499680e5ac03f5bcc, type: 2}
+    second: {fileID: 2100000, guid: ff1a5c7564face84aa58ec0bf7b0f7a7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -43,7 +43,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: MAT_Neon
-    second: {fileID: 2100000, guid: 6e612492eaa1acd478e643a35b0d8e38, type: 2}
+    second: {fileID: 2100000, guid: 44f9e9d794c26674eb5f604e069591f9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

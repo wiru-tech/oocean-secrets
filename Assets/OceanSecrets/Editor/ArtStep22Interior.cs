@@ -52,9 +52,9 @@ namespace OceanSecrets.EditorTools
             importer.importCameras = false; importer.importLights = false;
             var map = new Dictionary<string, Material>
             {
-                { "MAT_IntHull", Load("Assets/OceanSecrets/Materials/Industrial_DarkMetal.mat") },
+                { "MAT_IntHull", ArtStep25Look.Frame() },
                 { "MAT_IntPipe", Load("Assets/OceanSecrets/Materials/Painted_Metal_Grey.mat") },
-                { "MAT_Neon", Load("Assets/OceanSecrets/Materials/Emissive_Cyan_Light.mat") },
+                { "MAT_Neon", ArtStep25Look.Neon() },
                 { "MAT_Screen", Load("Assets/OceanSecrets/Materials/Screen_Glow_Blue.mat") },
                 { "MAT_Aquarium", Emissive("MAT_Aquarium", new Color(0.55f, 1f, 0.3f), 1.4f) },
                 { "MAT_AquariumBlue", Emissive("MAT_AquariumBlue", new Color(0.1f, 0.55f, 1f), 1.6f) },

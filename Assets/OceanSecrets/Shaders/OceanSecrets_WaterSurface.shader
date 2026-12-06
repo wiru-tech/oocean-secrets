@@ -62,25 +62,43 @@ Shader "OceanSecrets/WaterSurface"
                 return o;
             }
 
-            // height-field gradient of 4 crossing sine waves
-            float2 RippleGradient(float2 p, float t)
+            // height-field gradient of crossing sine waves; the fine octaves fade out with distance so far water does not shimmer/moire
+            float2 RippleGradient(float2 p, float t, float fine)
             {
                 float2 g = 0;
+                float2 d0 = float2(0.95, 0.3);  float k0 = 0.35;
                 float2 d1 = float2(0.8, 0.6);   float k1 = 1.0;
                 float2 d2 = float2(-0.5, 0.86); float k2 = 1.7;
                 float2 d3 = float2(0.2, -0.98); float k3 = 2.6;
                 float2 d4 = float2(-0.9, -0.43);float k4 = 3.9;
+                float2 d5 = float2(0.6, -0.8);  float k5 = 6.3;
+                g += d0 * k0 * cos(dot(d0, p) * k0 + t * 0.6) * 0.9;
                 g += d1 * k1 * cos(dot(d1, p) * k1 + t * 1.0) * 0.50;
                 g += d2 * k2 * cos(dot(d2, p) * k2 - t * 1.3) * 0.30;
-                g += d3 * k3 * cos(dot(d3, p) * k3 + t * 1.7) * 0.15;
-                g += d4 * k4 * cos(dot(d4, p) * k4 - t * 2.1) * 0.08;
+                g += fine * d3 * k3 * cos(dot(d3, p) * k3 + t * 1.7) * 0.15;
+                g += fine * d4 * k4 * cos(dot(d4, p) * k4 - t * 2.1) * 0.08;
+                g += fine * d5 * k5 * cos(dot(d5, p) * k5 + t * 2.6) * 0.04;
                 return g;
+            }
+            float WaveHeight(float2 p, float t)
+            {
+                return sin(dot(float2(0.95, 0.3), p) * 0.35 + t * 0.6) * 0.9 + sin(dot(float2(0.8, 0.6), p) + t) * 0.5 + sin(dot(float2(-0.5, 0.86), p) * 1.7 - t * 1.3) * 0.3;
+            }
+            float Hash21(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            float ValueNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p); f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash21(i), Hash21(i + float2(1, 0)), f.x), lerp(Hash21(i + float2(0, 1)), Hash21(i + float2(1, 1)), f.x), f.y);
             }
 
             half4 frag(Varyings i) : SV_Target
             {
                 float t = _Time.y * _RippleSpeed;
-                float2 grad = RippleGradient(i.positionWS.xz * _RippleScale, t) * _RippleStrength * 0.25;
+                float dist = length(_WorldSpaceCameraPos - i.positionWS);
+                float fine = saturate(1.0 - (dist - 20.0) / 70.0);
+                float2 p = i.positionWS.xz * _RippleScale;
+                float calm = saturate(1.0 - (dist - 60.0) / 300.0);
+                float2 grad = RippleGradient(p, t, fine) * _RippleStrength * 0.25 * (0.25 + 0.75 * calm);
                 float3 n = normalize(float3(-grad.x, 1.0, -grad.y));
 
                 float3 toCam = _WorldSpaceCameraPos - i.positionWS;
@@ -93,12 +111,20 @@ Shader "OceanSecrets/WaterSurface"
 
                 if (!below)
                 {
-                    half fres = pow(1.0 - saturate(dot(n, V)), 3.0);
-                    col = lerp(_ShallowColor.rgb, _DeepColor.rgb, fres);
-                    float3 R = reflect(-mainLight.direction, n);
-                    half glint = pow(saturate(dot(R, V)), 220.0) * 2.0;
-                    col += glint * mainLight.color;
-                    alpha = saturate(lerp(_AlphaAbove, 0.97, fres) + glint);
+                    float ndv = saturate(dot(n, V));
+                    half fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+                    float3 R = reflect(-V, n);
+                    half3 horizon = half3(0.62, 0.76, 0.84), zenith = half3(0.22, 0.42, 0.68);
+                    half3 sky = lerp(horizon, zenith, saturate(R.y * 1.6));
+                    half sun = pow(saturate(dot(R, mainLight.direction)), 900.0) * 14.0 + pow(saturate(dot(R, mainLight.direction)), 60.0) * 0.25;
+                    sky += sun * mainLight.color;
+                    half3 body = lerp(_ShallowColor.rgb, _DeepColor.rgb, saturate(1.0 - ndv) * 0.9);
+                    col = lerp(body, sky, saturate(fres * 1.15));
+                    // white caps on the wave crests
+                    float h = WaveHeight(p, t) * 0.5 + 0.5 * fine * (ValueNoise(p * 2.2 + t * 0.3) - 0.5);
+                    half foam = smoothstep(0.62, 0.92, h) * (0.5 + 0.5 * ValueNoise(p * 5.0 - t * 0.4)) * fine;
+                    col = lerp(col, half3(0.9, 0.96, 1.0), foam * 0.55);
+                    alpha = saturate(lerp(_AlphaAbove, 0.98, fres) + sun * 0.1 + foam * 0.5);
                 }
                 else
                 {
