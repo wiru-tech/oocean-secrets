@@ -1,6 +1,6 @@
 {
  "tris": {
-  "Interior_WallDetails": 10944,
+  "Interior_WallDetails": 7968,
   "Interior_Neon": 2856,
   "Interior_Ceiling": 2708,
   "Interior_Pipes": 5152,
@@ -8,5 +8,5 @@
   "Interior_Glass": 92,
   "Interior_Screens": 272
  },
- "total": 25432
+ "total": 22456
 }

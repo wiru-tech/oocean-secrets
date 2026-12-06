@@ -6,7 +6,7 @@ _src = open(os.path.join(_dir, "build_lab.py")).read().split("# ----------------
 exec(_src)
 OUT_FBX = r"E:\ocean-secrets\Assets\OceanSecrets\Models\ResearchStation\ResearchStation_NeptuneControl.fbx"
 REPORT = r"E:\ocean-secrets\Tools\blender\out\control_report.json"
-MATS.update({"MAT_LabRed": (1.0, 0.1, 0.05, 1), "MAT_LabGreen": (0.1, 1.0, 0.3, 1), "MAT_LabAmberLight": (1.0, 0.6, 0.1, 1), "MAT_LabHazard": (0.9, 0.7, 0.05, 1), "MAT_LabFabric": (0.1, 0.11, 0.13, 1)})
+MATS.update({"MAT_LabRed": (1.0, 0.1, 0.05, 1), "MAT_LabGreen": (0.1, 1.0, 0.3, 1), "MAT_LabAmberLight": (1.0, 0.6, 0.1, 1), "MAT_LabHazard": (0.9, 0.7, 0.05, 1), "MAT_LabFabric": (0.1, 0.11, 0.13, 1), "MAT_LabCopper": (0.72, 0.45, 0.2, 1)})
 random.seed(77)
 
 def wedge(it, lx, ly, lz0, w, depth, hf, hb, mat):
@@ -79,6 +79,49 @@ def chair(mb, cx, cy, yaw):
     for s in (-1, 1):
         it.box(s * 0.27, 0.0, 0.64, 0.04, 0.3, 0.025, "MAT_LabDark"); it.box(s * 0.27, -0.1, 0.57, 0.03, 0.03, 0.15, "MAT_LabDark")
 
+def gauge(it, lx, ly, lz, r=0.085):
+    it.cyl(lx, ly, lz, r + 0.012, 0.02, "MAT_LabDark", 18)
+    it.cyl(lx, ly + 0.0, lz, r, 0.024, "MAT_LabWhite", 18) if False else None
+    it.box(lx, ly + 0.0, lz, 0.001, 0.001, 0.001, "MAT_LabDark")
+def gauge_face(it, lx, ly, lz, r):
+    # front-facing dial: lathe axis is vertical, so build it from boxes: ring of ticks and a needle
+    it.box(lx, ly, lz, r * 2.2, 0.03, r * 2.2, "MAT_LabDark")
+    it.box(lx, ly + 0.018, lz, r * 1.85, 0.008, r * 1.85, "MAT_LabWhite")
+    for k in range(9):
+        a = math.radians(-120 + k * 30)
+        it.box(lx + math.sin(a) * r * 0.78, ly + 0.024, lz + math.cos(a) * r * 0.78, 0.008, 0.006, 0.02, "MAT_LabDark")
+    a = math.radians(random.uniform(-60, 70))
+    it.box(lx + math.sin(a) * r * 0.35, ly + 0.026, lz + math.cos(a) * r * 0.35, 0.008, 0.006, r * 0.8, "MAT_LabRed")
+
+def power_console(mb, cx, cy):
+    it = Item(mb, cx, cy, -math.pi / 2); W, D = 1.2, 0.8
+    it.box(0, 0, 0.07, W + 0.06, D + 0.06, 0.14, "MAT_LabHazard")                                       # hazard plinth
+    it.box(0, 0, 0.93, W, D, 1.62, "MAT_LabSteel")                                                          # body
+    it.box(0, 0, 1.78, W + 0.06, D + 0.06, 0.05, "MAT_LabDark")                                             # roof
+    it.box(0, D / 2 + 0.01, 1.52, W - 0.1, 0.03, 0.42, "MAT_LabDark")                                       # gauge panel
+    for r in range(2):
+        for c in range(3): gauge_face(it, -0.36 + c * 0.36, D / 2 + 0.035, 1.6 - r * 0.2, 0.075)
+    it.box(0, D / 2 + 0.01, 1.06, W - 0.1, 0.03, 0.52, "MAT_LabWhite")                                      # breaker panel
+    for r in range(3):
+        for c in range(8):
+            x = -0.46 + c * 0.13
+            on = random.random() < 0.65
+            it.box(x, D / 2 + 0.04, 1.2 - r * 0.15, 0.07, 0.03, 0.09, "MAT_LabDark")
+            it.box(x, D / 2 + 0.06, 1.2 - r * 0.15 + (0.025 if on else -0.025), 0.03, 0.03, 0.05, "MAT_LabRed" if (r == 0 and not on) else "MAT_LabSteel")
+            it.cyl(x, D / 2 + 0.03, 1.28 - r * 0.15, 0.0, 0.0, "MAT_LabDark", 4) if False else None
+    it.box(0, D / 2 + 0.012, 0.52, W - 0.14, 0.03, 0.62, "MAT_LabPlastic")                                  # lower doors
+    for s in (-1, 1): it.box(s * 0.04, D / 2 + 0.035, 0.52, 0.02, 0.025, 0.2, "MAT_LabSteel")
+    it.box(0, D / 2 + 0.02, 0.52, 0.01, 0.03, 0.62, "MAT_LabDark")
+    # status lamps on the roof bar, copper bus bars and conduits
+    for k, m in enumerate(("MAT_LabRed", "MAT_LabAmberLight", "MAT_LabGreen")):
+        it.cyl(-0.2 + k * 0.2, D / 2 - 0.08, 1.8, 0.05, 0.07, m, 12)
+    for k in range(3):
+        it.box(W / 2 + 0.03, -0.2 + k * 0.2, 1.3, 0.03, 0.05, 0.9, "MAT_LabCopper")
+    for k in range(3):
+        it.tube([(-0.25 + k * 0.25, -0.1, 1.8), (-0.25 + k * 0.25, -0.1, 2.0), (-0.25 + k * 0.25, -0.1, 2.3)], 0.045, "MAT_LabSteel", 8)
+    for k in range(2):
+        it.tube([(-0.3 + k * 0.6, -D / 2, 0.3), (-0.3 + k * 0.6, -D / 2 - 0.25, 0.2), (-0.3 + k * 0.6, -D / 2 - 0.6, 0.0)], 0.035, "MAT_LabDark", 6)
+
 def first_aid(mb, cx, cy, yaw, lz):
     it = Item(mb, cx, cy, yaw)
     it.box(0, 0.09, lz, 0.6, 0.18, 0.5, "MAT_LabWhite"); it.box(0, 0.19, lz, 0.62, 0.02, 0.52, "MAT_LabSteel")
@@ -109,7 +152,8 @@ def direction_sign(mb, cx, cy, yaw, lz):
     for k, ln in enumerate((0.9, 0.7, 0.5)): it.box(0.05 - (0.9 - ln) / 2 + 0.2, 0.112, lz + 0.1 - k * 0.1, ln, 0.006, 0.035, "MAT_LabDark")
     for sx in (-1, 1): it.box(sx * 0.9, 0.0, lz + 0.35, 0.03, 0.03, 0.3, "MAT_LabSteel")
 
-con = MB("Control_Console"); chs = MB("Control_Chairs"); hub = MB("Hub_WallItems")
+con = MB("Control_Console"); chs = MB("Control_Chairs"); hub = MB("Hub_WallItems"); pwr = MB("Power_Console")
+power_console(pwr, -6.9, 3.3)
 console(con)
 chair(chs, -1.2, 0.9, 0.0); chair(chs, 1.2, 0.9, 0.0)
 first_aid(hub, -9.0, -9.35, 0.0, 1.4); first_aid(hub, 9.0, -5.65, math.pi, 1.4)
@@ -117,7 +161,7 @@ hazard_sign(hub, 2.0, -9.35, 0.0, 2.4); hazard_sign(hub, -2.0, -5.65, math.pi, 2
 direction_sign(hub, 6.0, -9.35, 0.0, 2.8)
 for x in (-12.0, 12.0): extinguisher(hub, x, -9.35, 0.0)
 extinguisher(hub, -5.0, -5.65, math.pi); extinguisher(hub, 14.0, -5.65, math.pi)
-for m in (con, chs, hub): done(m)
+for m in (con, chs, hub, pwr): done(m)
 
 tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
 for o in objs:

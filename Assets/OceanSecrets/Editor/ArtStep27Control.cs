@@ -17,7 +17,7 @@ namespace OceanSecrets.EditorTools
     {
         const string FbxPath = "Assets/OceanSecrets/Models/ResearchStation/ResearchStation_NeptuneControl.fbx";
         const string Root = "Station_NeptuneControl";
-        static readonly string[] Old = { "Chair_Control_01", "Chair_Control_02", "Control_Console_Main", "WarningSign_04", "WarningSign_05", "Hub_Directional_Sign", "EmergencyKit_Hub_01", "EmergencyKit_Hub_02" };
+        static readonly string[] Old = { "Chair_Control_01", "Chair_Control_02", "Control_Console_Main", "WarningSign_04", "WarningSign_05", "Hub_Directional_Sign", "EmergencyKit_Hub_01", "EmergencyKit_Hub_02", "PowerActivationConsole" };
 
         [MenuItem("OceanSecrets/Art/Step 27 - Control room and hub")]
         public static void Apply() { Debug.Log(Run()); }
@@ -62,6 +62,7 @@ namespace OceanSecrets.EditorTools
                 { "MAT_LabDark", Load("Assets/OceanSecrets/Materials/Station/Interior_Frame.mat") },
                 { "MAT_LabPlastic", Load("Assets/OceanSecrets/Materials/Plastic_Panel_White.mat") },
                 { "MAT_LabCoral", Load("Assets/OceanSecrets/Materials/Station/MAT_Coral.mat") },
+                { "MAT_LabCopper", Load("Assets/OceanSecrets/Materials/Copper_Brass.mat") },
                 { "MAT_LabRed", Load("Assets/OceanSecrets/Materials/Emissive_Red_Warning.mat") },
                 { "MAT_LabGreen", Load("Assets/OceanSecrets/Materials/Emissive_Green_Exit.mat") },
                 { "MAT_LabAmberLight", Load("Assets/OceanSecrets/Materials/Emissive_Amber_Warning.mat") },
@@ -74,6 +75,7 @@ namespace OceanSecrets.EditorTools
             var scene = EditorSceneManager.OpenScene(Phase2Build.GameplayScene);
             var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
             foreach (var old in all.Where(t => t.name == Root).Select(t => t.gameObject).ToList()) Object.DestroyImmediate(old);
+            all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
             var reference = all.FirstOrDefault(t => t.name == "Station_NeptuneInterior");
             if (reference == null) return "[ArtStep27] run Step 22 first (Station_NeptuneInterior missing)";
 
@@ -93,6 +95,10 @@ namespace OceanSecrets.EditorTools
                     foreach (var r in t.GetComponents<Renderer>()) { r.enabled = false; hidden++; }
 
 
+            // hub door frames were near-black Dark_Steel: use the lighter interior frame colour
+            var frameMat = ArtStep25Look.Frame();
+            foreach (var w in all.Where(t => t != null && t.name.StartsWith("Wall_Int_Hub")).Select(t => t.GetComponent<MeshRenderer>()).Where(r => r != null))
+                w.sharedMaterials = w.sharedMaterials.Select(m => m != null && m.name == "Dark_Steel" ? frameMat : m).ToArray();
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             return "[ArtStep27] lab furniture placed, old renderers hidden " + hidden + ", parts " + inst.GetComponentsInChildren<MeshRenderer>(true).Length;

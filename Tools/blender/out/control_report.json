@@ -2,7 +2,8 @@
  "tris": {
   "Control_Console": 2678,
   "Control_Chairs": 1060,
-  "Hub_WallItems": 1460
+  "Hub_WallItems": 1460,
+  "Power_Console": 1912
  },
- "total": 5198
+ "total": 7110
 }

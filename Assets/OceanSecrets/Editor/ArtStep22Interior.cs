@@ -74,6 +74,7 @@ namespace OceanSecrets.EditorTools
             if (scene.path != Phase2Build.GameplayScene) scene = EditorSceneManager.OpenScene(Phase2Build.GameplayScene);
             var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
             foreach (var old in all.Where(t => t.name == Root).Select(t => t.gameObject).ToList()) Object.DestroyImmediate(old);
+            all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
 
             var reference = all.FirstOrDefault(t => t.name == "Station_Neptune");     // placed by step 21 with the old exterior's transform
             if (reference == null) return "[ArtStep22] run Step 21 first (Station_Neptune not found)";

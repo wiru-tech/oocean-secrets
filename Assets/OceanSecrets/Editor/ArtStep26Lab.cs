@@ -70,6 +70,7 @@ namespace OceanSecrets.EditorTools
             var scene = EditorSceneManager.OpenScene(Phase2Build.GameplayScene);
             var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
             foreach (var old in all.Where(t => t.name == Root).Select(t => t.gameObject).ToList()) Object.DestroyImmediate(old);
+            all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
             var reference = all.FirstOrDefault(t => t.name == "Station_NeptuneInterior");
             if (reference == null) return "[ArtStep26] run Step 22 first (Station_NeptuneInterior missing)";
 

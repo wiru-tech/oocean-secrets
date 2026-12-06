@@ -53,8 +53,8 @@ def seg_tube(mb, room, edge, a0, a1, off, z, r, mat, sides=6):
 
 def rib(mb, room, edge, a, off, mat="MAT_IntHull"):
     p, _ = at(room, edge, a, off, (FLOOR + CEIL) / 2)
-    if edge in "SN": mb.box(p, (0.16, 0.14, CEIL - FLOOR), mat)
-    else: mb.box(p, (0.14, 0.16, CEIL - FLOOR), mat)
+    if edge in "SN": mb.box(p, (0.08, 0.06, CEIL - FLOOR), mat)
+    else: mb.box(p, (0.06, 0.08, CEIL - FLOOR), mat)
 
 # ------------------------------------------------------------------ builders
 walls = MB("Interior_WallDetails"); neon = MB("Interior_Neon"); ceil = MB("Interior_Ceiling")
@@ -77,8 +77,8 @@ def dress_walls(room, posters=False, windows=False):
                 rib(walls, room, e, a, 0.08)
                 for z in (1.35, 1.62, 3.3):
                     p, _ = at(room, e, a, 0.16, z)
-                    walls.box(p, (0.22, 0.22, 0.14), "MAT_IntHull")
-                a += 1.5
+                    walls.box(p, (0.12, 0.12, 0.08), "MAT_IntHull")
+                a += 2.2
             # vertical drop pipe now and then
             if a1 - a0 > 3:
                 am = (a0 + a1) / 2
