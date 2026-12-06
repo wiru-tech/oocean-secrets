@@ -72,13 +72,13 @@ for j in range(NS):
             A = sect(ya, p0, 0, off); B = sect(yb, p0, 0, off); C = sect(yb, p1, 0, off); D = sect(ya, p1, 0, off)
             if side < 0:
                 A, B, C, D = [(2 * hull_ext(q[1])[0] - q[0], q[1], q[2]) for q in (A, B, C, D)]
-            u0 = (ya - Y0) / 3.2; u1 = (yb - Y0) / 3.2
-            quad([A, B, C, D], [(u0, 0), (u1, 0), (u1, 1), (u0, 1)], flip=(side < 0))
+            u0 = (ya - Y0) / 5.0; u1 = (yb - Y0) / 5.0
+            quad([A, B, C, D], [(u0, i / 14.0), (u1, i / 14.0), (u1, (i + 1) / 14.0), (u0, (i + 1) / 14.0)], flip=(side < 0))
             # inner skin so holes show thickness
             A = sect(ya, p0, 0.2); B = sect(yb, p0, 0.2); C = sect(yb, p1, 0.2); D = sect(ya, p1, 0.2)
             if side < 0:
                 A, B, C, D = [(2 * hull_ext(q[1])[0] - q[0], q[1], q[2]) for q in (A, B, C, D)]
-            quad([A, B, C, D], [(u0, 0), (u1, 0), (u1, 1), (u0, 1)], flip=(side > 0))
+            quad([A, B, C, D], [(u0, i / 14.0), (u1, i / 14.0), (u1, (i + 1) / 14.0), (u0, (i + 1) / 14.0)], flip=(side > 0))
 done(hullmb)
 
 # keel + stem + stern posts (wood), ribs along the inner skin, sticking up past the gunwale where the planks are gone
@@ -199,6 +199,7 @@ done(wood); done(rope); done(kelp)
 
 tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
 for o in objs:
+    if o.name == "Wreck_Hull": continue
     bpy.context.view_layer.objects.active = o; o.select_set(True)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)

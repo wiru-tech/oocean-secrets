@@ -33,6 +33,35 @@ namespace OceanSecrets.EditorTools
             return m;
         }
 
+        const string TexDir = "Assets/OceanSecrets/Textures/Wreck/";
+
+        static Texture2D Tex(string file, bool normal)
+        {
+            string path = TexDir + file;
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (imp != null)
+            {
+                bool want = normal;
+                if ((imp.textureType == TextureImporterType.NormalMap) != want || imp.sRGBTexture == normal)
+                {
+                    imp.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                    imp.sRGBTexture = !normal; imp.mipmapEnabled = true; imp.anisoLevel = 4;
+                    imp.SaveAndReimport();
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static Material Pbr(string name, string colour, string normal, Color tint, float smooth, Vector2 tiling)
+        {
+            var m = Make(name, tint, smooth, Color.black);
+            m.SetTexture("_BaseMap", Tex(colour, false)); m.SetTexture("_MainTex", Tex(colour, false));
+            m.SetTextureScale("_BaseMap", tiling);
+            m.SetTexture("_BumpMap", Tex(normal, true)); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 1f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         public static string Run()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "[ArtStep23] stop Play mode first";
@@ -48,8 +77,8 @@ namespace OceanSecrets.EditorTools
             importer.importCameras = false; importer.importLights = false;
             var map = new Dictionary<string, Material>
             {
-                { "MAT_WreckWood", AssetDatabase.LoadAssetAtPath<Material>("Assets/OceanSecrets/Materials/Weathered_Wood.mat") ?? Make("MAT_WreckWood", new Color(0.30f, 0.22f, 0.15f), 0.12f, Color.black) },
-                { "MAT_WreckRope", Make("MAT_WreckRope", new Color(0.48f, 0.42f, 0.30f), 0.05f, Color.black) },
+                { "MAT_WreckWood", Pbr("MAT_WreckWood", "Planks_Color.jpg", "Planks_Normal.jpg", new Color(0.62f, 0.58f, 0.52f), 0.12f, Vector2.one) },
+                { "MAT_WreckRope", Pbr("MAT_WreckRope", "Rope_Color.jpg", "Rope_Normal.jpg", new Color(0.7f, 0.65f, 0.55f), 0.05f, new Vector2(1f, 1f)) },
                 { "MAT_WreckKelp", Make("MAT_WreckKelp", new Color(0.18f, 0.5f, 0.2f), 0.2f, new Color(0.05f, 0.25f, 0.08f)) },
             };
             foreach (var kv in map) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), kv.Value);
