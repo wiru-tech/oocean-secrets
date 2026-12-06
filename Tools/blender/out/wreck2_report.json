@@ -1,0 +1,13 @@
+{
+ "tris": {
+  "Wreck_Hull": 7704,
+  "Wreck_Ribs": 4536,
+  "Wreck_Deck": 1512,
+  "Wreck_Castle": 2148,
+  "Wreck_Rails": 564,
+  "Wreck_Wood": 256,
+  "Wreck_Rigging": 624,
+  "Wreck_Kelp": 420
+ },
+ "total": 17764
+}

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: c0d2490535d25d64fba6a5c4e58ac94e
+guid: fd351324a3607b844a53d8a5c85181c1
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -18,7 +18,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: MAT_WreckWood
-    second: {fileID: 2100000, guid: f5c4cda00297b3141bcbc7b11b2002e0, type: 2}
+    second: {fileID: 2100000, guid: d558044e87a8b7741a880d570bb4feb7, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
