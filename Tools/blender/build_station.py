@@ -350,6 +350,22 @@ for sx in (-1, 1):                              # spires on the steps
     blk.lathe([(0.1, 12.8), (0.1, 13.0)], 6, (sx * 3.6, 10.5, 0), cap_end=True, mat="MAT_Lights")
 done(blk); done(blk_win); done(ribs3)
 
+# ---- V5: two ribbed silo towers with window bands, glass caps and spires (back corners, like the stacked towers in the reference)
+silo = MB("Station_Silos"); silo_win = MB("Station_SiloWindows"); silo_rib = MB("Station_SiloFrames")
+for s in (-1, 1):
+    cx, cy, R = s * 14.2, 14.0, 2.3
+    silo.lathe([(R + 0.3, 5.0), (R + 0.3, 5.6), (R, 5.6), (R, 10.4), (R + 0.25, 10.4), (R + 0.25, 10.8), (R - 0.2, 10.8)], 20, (cx, cy, 0), mat="MAT_HullMetal")
+    for zr in (6.4, 7.4, 8.4, 9.4):
+        silo.tube([(cx + (R + 0.04) * math.cos(2 * math.pi * k / 20), cy + (R + 0.04) * math.sin(2 * math.pi * k / 20), zr) for k in range(20)], 0.05, 4, "MAT_HullMetal", closed=True)
+    for k in range(20):
+        a = 2 * math.pi * (k + 0.5) / 20
+        silo_win.box((cx + (R + 0.03) * math.cos(a), cy + (R + 0.03) * math.sin(a), 7.9), (0.7, 0.1, 0.5), "MAT_WindowGlass", a + math.pi / 2)
+    silo_win.lathe([(R + 0.06, 5.7), (R + 0.06, 5.78)], 20, (cx, cy, 0), mat="MAT_Lights")
+    dome("Station_SiloCap%d" % (1 if s < 0 else 2), cx, cy, 10.8, R - 0.3, 1.4, silo_rib)
+    silo.lathe([(0.1, 12.0), (0.06, 15.0)], 6, (cx, cy, 0), cap_end=True, mat="MAT_HullMetal")
+    silo.lathe([(0.1, 15.0), (0.1, 15.2)], 6, (cx, cy, 0), cap_end=True, mat="MAT_Lights")
+done(silo); done(silo_win); done(silo_rib)
+
 # ---- V4 detail: wall pilasters/rails, glowing coral clumps around the base
 wallm = MB("Station_WallDetail"); coral = MB("Station_Coral")
 for (axis, sgn) in (('x', -1), ('x', 1), ('y', -1), ('y', 1)):

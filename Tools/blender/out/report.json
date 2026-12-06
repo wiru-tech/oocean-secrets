@@ -27,12 +27,17 @@
   "Station_Blocks": 448,
   "Station_BlockWindows": 360,
   "Station_DomeFrames2": 1146,
+  "Station_SiloCap1": 176,
+  "Station_SiloCap2": 176,
+  "Station_Silos": 1824,
+  "Station_SiloWindows": 560,
+  "Station_SiloFrames": 764,
   "Station_WallDetail": 468,
   "Station_Coral": 1200,
   "Station_Barnacles": 3848,
   "Station_Windows": 192
  },
- "total": 22894,
+ "total": 26394,
  "lights": {
   "dome": [
    [
@@ -82,6 +87,18 @@
     0,
     9.5,
     10.2
+   ],
+   [
+    "Station_SiloCap1",
+    -14.2,
+    14.0,
+    11.360000000000001
+   ],
+   [
+    "Station_SiloCap2",
+    14.2,
+    14.0,
+    11.360000000000001
    ]
   ],
   "tunnel": [
