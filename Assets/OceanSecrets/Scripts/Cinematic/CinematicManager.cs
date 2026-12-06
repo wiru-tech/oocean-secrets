@@ -263,7 +263,7 @@ namespace OceanSecrets.Gameplay
 
         void UpdateScientist(float t)
         {
-            if (player == null) return;
+            if (player == null || restored) return;      // after the hand-over the player's own visual must stay as gameplay set it
             if (!turnTriggered && t >= turnStart)
             {
                 turnTriggered = true;
@@ -423,6 +423,12 @@ namespace OceanSecrets.Gameplay
         void Finish()
         {
             IsPlaying = false;
+            if (player != null)                                       // safety net: the player is always visible when control returns
+            {
+                bool lab = player.Mode == PlayerMode.Lab;
+                if (player.labVisual != null) player.labVisual.SetActive(lab);
+                if (player.diverVisual != null) player.diverVisual.SetActive(!lab);
+            }
             if (fade != null) fade.color = Color.clear;
             if (canvas != null) canvas.gameObject.SetActive(false);
             gm.TryChangeState(GameState.Playing);                     // the player is now in control

@@ -157,8 +157,8 @@ namespace OceanSecrets.Gameplay
                 if (envText != null) envText.text = "ENV: " + EnvName(player.Environment);
                 if (hintsText != null)
                     hintsText.text = swim
-                        ? "WASD swim | Shift fast | Space up | Ctrl down | G walk | E interact | " + pauseKey
-                        : "WASD walk | Shift run | " + (diver ? "G swim (deep water) | " : "") + "E interact | " + pauseKey;
+                        ? "WASD swim | Shift fast | Space up | Ctrl down | G walk | E interact | V view | " + pauseKey
+                        : "WASD walk | Shift run | " + (diver ? "G swim (deep water) | " : "") + "E interact | V view | " + pauseKey;
             }
             if (airlockText != null && airlock != null)
             {

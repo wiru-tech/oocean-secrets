@@ -33,12 +33,29 @@ namespace OceanSecrets.Gameplay
         void Start()
         {
             if (target == null) return;
+            firstPerson = PlayerPrefs.GetInt(FirstPersonKey, 0) == 1;
             yaw = target.transform.eulerAngles.y;
             smoothPivot = target.transform.position + Vector3.up * target.CameraPivotHeight;
             currentDistance = distance;
             if (lockCursorOnStart) SetCursor(true);
             target.cameraTransform = transform;
         }
+
+        public const string FirstPersonKey = "camera.firstPerson";
+        public bool firstPerson;
+        int bodyHiddenKey = -1;
+
+        /// <summary>Hides (or shows) every renderer of the player's two visuals; redone when the suit changes.</summary>
+        void SetBodyHidden(bool hide)
+        {
+            int key = (hide ? 1 : 0) + (target.Mode == PlayerMode.Lab ? 2 : 0) + (target.labVisual != null && target.labVisual.activeSelf ? 4 : 0);
+            if (key == bodyHiddenKey) return;
+            bodyHiddenKey = key;
+            foreach (var visual in new[] { target.labVisual, target.diverVisual })
+                if (visual != null) foreach (var r in visual.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = hide;
+        }
+
+        void OnEnable() { bodyHiddenKey = -1; }
 
         void SetCursor(bool locked)
         {
@@ -76,7 +93,22 @@ namespace OceanSecrets.Gameplay
             Vector3 rawPivot = target.transform.position + Vector3.up * target.CameraPivotHeight;
             smoothPivot = Vector3.SmoothDamp(smoothPivot, rawPivot, ref pivotVel, pivotSmoothTime);
 
+            // V switches between the camera behind the player and the player's own eyes (body hidden)
+            if (Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame && (gm == null || gm.State == GameState.Playing))
+            {
+                firstPerson = !firstPerson;
+                PlayerPrefs.SetInt(FirstPersonKey, firstPerson ? 1 : 0);
+                GameplayEvents.Notify(firstPerson ? "First-person view (V to change)" : "Third-person view (V to change)", 2f);
+            }
+            SetBodyHidden(firstPerson);
+
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            if (firstPerson)
+            {
+                currentDistance = minDistance;
+                transform.SetPositionAndRotation(smoothPivot + rot * Vector3.forward * 0.12f, rot);
+                return;
+            }
             Vector3 dir = rot * Vector3.back;
             float desired = distance;
             int n = Physics.SphereCastNonAlloc(smoothPivot, collisionRadius, dir, hits, distance + collisionPadding, ~0, QueryTriggerInteraction.Ignore);
