@@ -1,0 +1,172 @@
+{
+ "tris": {
+  "Station_Tower": 742,
+  "Station_NameText": 860,
+  "Station_DomeLarge": 176,
+  "Station_DomeSmall_L": 176,
+  "Station_DomeSmall_R": 176,
+  "Station_DomeSmall_Back": 176,
+  "Station_DomeSmall_Front": 176,
+  "Station_DomeFrames": 1910,
+  "Station_DomeInterior": 550,
+  "Station_TunnelLeft": 980,
+  "Station_TunnelRight": 980,
+  "Station_Legs": 96,
+  "Station_Details": 344,
+  "Station_Pipes": 2264,
+  "Station_BubbleVents": 88,
+  "Station_Antenna": 134,
+  "Station_Entrance": 96,
+  "Station_Barnacles": 3848,
+  "Station_Windows": 192
+ },
+ "total": 13964,
+ "lights": {
+  "dome": [
+   [
+    "Station_DomeLarge",
+    0,
+    0,
+    10.12
+   ],
+   [
+    "Station_DomeSmall_L",
+    -11,
+    -2,
+    5.88
+   ],
+   [
+    "Station_DomeSmall_R",
+    11,
+    -2,
+    5.88
+   ],
+   [
+    "Station_DomeSmall_Back",
+    0,
+    12.5,
+    5.6
+   ],
+   [
+    "Station_DomeSmall_Front",
+    0,
+    -11,
+    5.72
+   ]
+  ],
+  "tunnel": [
+   [
+    "Station_TunnelLeft",
+    -19.8,
+    -1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelLeft",
+    -19.8,
+    1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelLeft",
+    -22.6,
+    -1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelLeft",
+    -22.6,
+    1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelRight",
+    19.8,
+    -1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelRight",
+    19.8,
+    1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelRight",
+    22.6,
+    -1.9,
+    2.5
+   ],
+   [
+    "Station_TunnelRight",
+    22.6,
+    1.9,
+    2.5
+   ]
+  ],
+  "entry": [
+   [
+    "Station_Entrance",
+    -3.0,
+    -19.8,
+    3.6
+   ],
+   [
+    "Station_Entrance",
+    3.0,
+    -19.8,
+    3.6
+   ]
+  ]
+ },
+ "pillars": [
+  [
+   -18.0,
+   -18.0
+  ],
+  [
+   18.0,
+   -18.0
+  ],
+  [
+   18.0,
+   18.0
+  ],
+  [
+   -18.0,
+   18.0
+  ],
+  [
+   -4.0,
+   -18.0
+  ],
+  [
+   4.0,
+   -18.0
+  ],
+  [
+   -4.0,
+   18.0
+  ],
+  [
+   4.0,
+   18.0
+  ],
+  [
+   -18.0,
+   -5.999999761581421
+  ],
+  [
+   -18.0,
+   6.000000238418579
+  ],
+  [
+   18.0,
+   -5.999999761581421
+  ],
+  [
+   18.0,
+   6.000000238418579
+  ]
+ ]
+}
