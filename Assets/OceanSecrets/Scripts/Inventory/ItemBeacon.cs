@@ -85,7 +85,7 @@ namespace OceanSecrets.Gameplay
             shaftRenderer.SetPropertyBlock(block);
         }
 
-        static Mesh Tube(float bottom, float top, float h, int sides)
+        public static Mesh Tube(float bottom, float top, float h, int sides)
         {
             var vertices = new Vector3[(sides + 1) * 2];
             var normals = new Vector3[vertices.Length];
