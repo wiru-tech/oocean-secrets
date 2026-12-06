@@ -287,6 +287,46 @@ ent.box((0, y_door - 0.32, 4.3), (7.4, 0.06, 0.28), "MAT_WarningStripe")
 lights["entry"] = [("Station_Entrance", -3.0, y_door - 0.8, 3.6), ("Station_Entrance", 3.0, y_door - 0.8, 3.6)]
 done(ent)
 
+# ================================================================ V2: tiered tower, ribbed hull sections, roof glass pods, spires
+hull = MB("Station_HullSections")
+hull_win = MB("Station_HullWindows")
+def hull_section(cx, cy, length, R=1.5, zc=6.4, ribs_n=6):
+    x0 = cx - length / 2
+    hull.lathe([(R, 0.0), (R, length)], 16, (x0, cy, zc), axis='X', mat="MAT_HullMetal")
+    hull.lathe([(R, 0.0), (R * 0.8, 0.35), (0.0, 0.6)], 16, (x0, cy, zc), axis='-X', mat="MAT_HullMetal")
+    hull.lathe([(R, 0.0), (R * 0.8, 0.35), (0.0, 0.6)], 16, (x0 + length, cy, zc), axis='X', mat="MAT_HullMetal")
+    for i in range(ribs_n + 1):
+        x = x0 + length * i / ribs_n
+        hull.tube([(x, cy + (R + 0.04) * math.cos(2 * math.pi * k / 12), zc + (R + 0.04) * math.sin(2 * math.pi * k / 12)) for k in range(12)], 0.07, 4, "MAT_HullMetal", closed=True)
+    # glowing window band along the outer side + a light strip on top
+    side = -1 if cy < 0 else 1
+    for i in range(ribs_n):
+        x = x0 + length * (i + 0.5) / ribs_n
+        hull_win.box((x, cy + side * (R + 0.03), zc + 0.1), (length / ribs_n * 0.6, 0.08, 0.5), "MAT_WindowGlass")
+    hull_win.box((cx, cy, zc + R + 0.05), (length * 0.8, 0.12, 0.06), "MAT_Lights")
+    # saddle feet down to the roof
+    for x in (x0 + 0.6, x0 + length - 0.6):
+        hull.box((x, cy, zc - R - 0.25), (0.5, 1.6, 0.8), "MAT_HullMetal")
+for (cx, cy) in [(-9.5, 8.5), (9.5, 8.5), (-6.5, -9.0), (6.5, -9.0)]:
+    hull_section(cx, cy, 8.0 if cy > 0 else 6.0)
+done(hull); done(hull_win)
+
+tier = MB("Station_Tiers")
+# wide lower drum (stacked look), collar around the big dome, tall spire with rings and a beacon
+tier.lathe([(6.4, 4.6), (6.4, 6.0), (5.4, 6.0)], 24, (0, 0, 0), mat="MAT_HullMetal")
+for zc in (4.9, 5.6):
+    tier.tube([(6.45 * math.cos(2 * math.pi * k / 24), 6.45 * math.sin(2 * math.pi * k / 24), zc) for k in range(24)], 0.06, 4, "MAT_HullMetal", closed=True)
+tier.lathe([(4.4, 9.0), (4.4, 9.5), (3.7, 9.5)], 24, (0, 0, 0), mat="MAT_HullMetal")
+tier.lathe([(0.2, 11.8), (0.1, 17.0)], 8, (0, 0, 0), cap_end=True, mat="MAT_HullMetal")
+for z, rr in ((13.0, 0.7), (14.4, 0.5), (15.6, 0.35)):
+    tier.tube([(rr * math.cos(2 * math.pi * k / 10), rr * math.sin(2 * math.pi * k / 10), z) for k in range(10)], 0.05, 4, "MAT_HullMetal", closed=True)
+tier.lathe([(0.16, 17.0), (0.16, 17.25)], 8, (0, 0, 0), cap_end=True, mat="MAT_Lights")
+tier_win = MB("Station_TierWindows")
+for k in range(24):
+    a = 2 * math.pi * (k + 0.5) / 24
+    tier_win.box((6.43 * math.cos(a), 6.43 * math.sin(a), 5.3), (1.0, 0.1, 0.55), "MAT_WindowGlass", a + math.pi / 2)
+done(tier); done(tier_win)
+
 # ================================================================ BARNACLES + rust patches on the lower parts
 bar = MB("Station_Barnacles")
 def barnacles(cx, cy, r, z0, z1, count):

@@ -17,10 +17,14 @@
   "Station_BubbleVents": 88,
   "Station_Antenna": 134,
   "Station_Entrance": 96,
+  "Station_HullSections": 3296,
+  "Station_HullWindows": 336,
+  "Station_Tiers": 860,
+  "Station_TierWindows": 288,
   "Station_Barnacles": 3848,
   "Station_Windows": 192
  },
- "total": 13964,
+ "total": 18744,
  "lights": {
   "dome": [
    [
