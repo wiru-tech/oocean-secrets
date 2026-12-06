@@ -21,10 +21,16 @@
   "Station_HullWindows": 336,
   "Station_Tiers": 860,
   "Station_TierWindows": 288,
+  "Station_DomeSmall_T1": 176,
+  "Station_DomeSmall_T2": 176,
+  "Station_DomeSmall_T3": 176,
+  "Station_Blocks": 448,
+  "Station_BlockWindows": 360,
+  "Station_DomeFrames2": 1146,
   "Station_Barnacles": 3848,
   "Station_Windows": 192
  },
- "total": 18744,
+ "total": 21226,
  "lights": {
   "dome": [
    [
@@ -56,6 +62,24 @@
     0,
     -11,
     5.72
+   ],
+   [
+    "Station_DomeSmall_T1",
+    -6.2,
+    8.5,
+    7.98
+   ],
+   [
+    "Station_DomeSmall_T2",
+    6.2,
+    8.5,
+    7.98
+   ],
+   [
+    "Station_DomeSmall_T3",
+    0,
+    9.5,
+    10.2
    ]
   ],
   "tunnel": [

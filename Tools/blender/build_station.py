@@ -307,7 +307,7 @@ def hull_section(cx, cy, length, R=1.5, zc=6.4, ribs_n=6):
     # saddle feet down to the roof
     for x in (x0 + 0.6, x0 + length - 0.6):
         hull.box((x, cy, zc - R - 0.25), (0.5, 1.6, 0.8), "MAT_HullMetal")
-for (cx, cy) in [(-9.5, 8.5), (9.5, 8.5), (-6.5, -9.0), (6.5, -9.0)]:
+for (cx, cy) in [(-12.6, 8.5), (12.6, 8.5), (-6.5, -9.0), (6.5, -9.0)]:
     hull_section(cx, cy, 8.0 if cy > 0 else 6.0)
 done(hull); done(hull_win)
 
@@ -326,6 +326,29 @@ for k in range(24):
     a = 2 * math.pi * (k + 0.5) / 24
     tier_win.box((6.43 * math.cos(a), 6.43 * math.sin(a), 5.3), (1.0, 0.1, 0.55), "MAT_WindowGlass", a + math.pi / 2)
 done(tier); done(tier_win)
+
+# ---- V3 (reference: stepped blocks behind the tower, more glass domes on the steps, long window panels)
+blk = MB("Station_Blocks"); blk_win = MB("Station_BlockWindows"); ribs3 = MB("Station_DomeFrames2")
+def block(cx, cy, sx, sy, z0, h, panels):
+    blk.box((cx, cy, z0 + h / 2), (sx, sy, h), "MAT_HullMetal")
+    blk.box((cx, cy, z0 + h + 0.06), (sx + 0.3, sy + 0.3, 0.12), "MAT_HullMetal")       # roof lip
+    blk.box((cx, cy, z0 + 0.12), (sx + 0.2, sy + 0.2, 0.24), "MAT_RustLower")           # base skirt
+    for side, ys in ((-1, cy - sy / 2 - 0.04), (1, cy + sy / 2 + 0.04)):
+        w = sx / panels
+        for i in range(panels):
+            x = cx - sx / 2 + w * (i + 0.5)
+            blk_win.box((x, ys, z0 + h * 0.55), (w * 0.7, 0.08, h * 0.45), "MAT_WindowGlass")
+            blk.box((x - w / 2, ys, z0 + h * 0.5), (0.1, 0.1, h * 0.9), "MAT_Pipes")
+        blk_win.box((cx, ys, z0 + h * 0.12), (sx * 0.9, 0.06, 0.06), "MAT_Lights")
+block(0, 8.5, 16.0, 7.0, 5.0, 2.4, 8)       # step 1
+block(0, 9.5, 9.0, 4.4, 7.5, 2.0, 5)        # step 2
+dome("Station_DomeSmall_T1", -6.2, 8.5, 7.5, 1.5, 1.2, ribs3)
+dome("Station_DomeSmall_T2", 6.2, 8.5, 7.5, 1.5, 1.2, ribs3)
+dome("Station_DomeSmall_T3", 0, 9.5, 9.6, 1.9, 1.5, ribs3)
+for sx in (-1, 1):                              # spires on the steps
+    blk.lathe([(0.1, 9.5), (0.06, 12.8)], 6, (sx * 3.6, 10.5, 0), cap_end=True, mat="MAT_HullMetal")
+    blk.lathe([(0.1, 12.8), (0.1, 13.0)], 6, (sx * 3.6, 10.5, 0), cap_end=True, mat="MAT_Lights")
+done(blk); done(blk_win); done(ribs3)
 
 # ================================================================ BARNACLES + rust patches on the lower parts
 bar = MB("Station_Barnacles")
