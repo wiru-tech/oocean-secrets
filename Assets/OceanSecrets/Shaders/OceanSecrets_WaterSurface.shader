@@ -155,14 +155,22 @@ Shader "OceanSecrets/WaterSurface"
                 }
                 else
                 {
-                    // looking up from below: n flips; direction from camera to surface point
-                    float3 rayDir = -V;                    // points up towards surface
-                    float3 nb = -n;                        // surface normal as seen from below
-                    float cosT = saturate(dot(rayDir, -nb));
-                    // Snell window: inside ~48.6 degrees we see the sky, outside it mirrors the sea
-                    half window = smoothstep(0.55, 0.72, cosT);
-                    half shimmer = saturate(0.5 + 0.5 * dot(grad, float2(1, 1)) * 6.0);
-                    col = lerp(_BelowMirrorColor.rgb, _BelowWindowColor.rgb * (0.85 + 0.3 * shimmer), window);
+                    // looking up from below: refract the view ray out of the water (n = 1.33); no refracted ray means total internal reflection
+                    float3 rd = -V;                                      // from the camera up to the surface
+                    float3 rf = refract(rd, -n, 1.33);
+                    float tir = step(dot(rf, rf), 0.001);                // 1 where the sea mirrors itself
+                    float cosT = saturate(dot(rd, n));
+                    // soft Snell window edge that wobbles with the waves
+                    half window = (1.0 - tir) * smoothstep(0.0, 0.18, 1.0 - 1.33 * sqrt(saturate(1.0 - cosT * cosT)));
+                    // sky seen through the window: bright at the centre, warmer around the sun, a little darker towards the rim
+                    half3 skyTop = half3(0.62, 0.86, 0.95), skyLow = half3(0.40, 0.70, 0.82);
+                    half3 skyCol = lerp(skyLow, skyTop, saturate(rf.y));
+                    float rs = saturate(dot(normalize(rf + 1e-5), mainLight.direction));
+                    skyCol += mainLight.color * (pow(rs, 900.0) * 6.0 + pow(rs, 60.0) * 0.5);
+                    half shimmer = saturate(0.5 + dot(grad, float2(0.7, 0.4)) * 5.0);
+                    half3 seaMirror = _BelowMirrorColor.rgb * (0.7 + 0.6 * shimmer);
+                    seaMirror += half3(0.01, 0.06, 0.07) * smoothstep(0.6, 0.95, ValueNoise(pw * 0.9 + t * 0.15));       // faint light bands on the mirrored side
+                    col = lerp(seaMirror, skyCol * _BelowWindowColor.rgb * (0.9 + 0.25 * shimmer), window);
                     alpha = _AlphaBelow;
                 }
 
