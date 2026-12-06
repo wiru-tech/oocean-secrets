@@ -91,14 +91,33 @@ Shader "OceanSecrets/WaterSurface"
                 return lerp(lerp(Hash21(i), Hash21(i + float2(1, 0)), f.x), lerp(Hash21(i + float2(0, 1)), Hash21(i + float2(1, 1)), f.x), f.y);
             }
 
+            // non-repeating detail: warped value-noise octaves drifting in different directions
+            float Detail(float2 p, float t)
+            {
+                float h = ValueNoise(p * 0.9 + float2(t * 0.11, t * 0.07)) * 0.50;
+                h += ValueNoise(p * 2.1 + float2(-t * 0.19, t * 0.13)) * 0.28;
+                h += ValueNoise(p * 4.7 + float2(t * 0.27, -t * 0.22)) * 0.14;
+                h += ValueNoise(p * 10.3 + float2(-t * 0.4, -t * 0.31)) * 0.08;
+                return h;
+            }
+            float2 DetailGrad(float2 p, float t)
+            {
+                const float e = 0.06;
+                float h0 = Detail(p, t);
+                return float2(Detail(p + float2(e, 0), t) - h0, Detail(p + float2(0, e), t) - h0) / e;
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float t = _Time.y * _RippleSpeed;
                 float dist = length(_WorldSpaceCameraPos - i.positionWS);
-                float fine = saturate(1.0 - (dist - 20.0) / 70.0);
+                float fine = saturate(1.0 - (dist - 12.0) / 75.0);
                 float2 p = i.positionWS.xz * _RippleScale;
-                float calm = saturate(1.0 - (dist - 60.0) / 300.0);
-                float2 grad = RippleGradient(p, t, fine) * _RippleStrength * 0.25 * (0.25 + 0.75 * calm);
+                float2 pw = p + float2(sin(p.y * 0.37 + t * 0.30), cos(p.x * 0.29 - t * 0.25)) * 1.3;     // warp breaks up the regular swell stripes
+                float calm = saturate(1.0 - (dist - 80.0) / 400.0);
+                float2 swell = RippleGradient(pw, t, 0.0) * _RippleStrength * 0.16;
+                float2 detail = DetailGrad(pw * 1.3, t) * _RippleStrength * 0.16 * fine;
+                float2 grad = (swell + detail) * (0.3 + 0.7 * calm);
                 float3 n = normalize(float3(-grad.x, 1.0, -grad.y));
 
                 float3 toCam = _WorldSpaceCameraPos - i.positionWS;
@@ -114,17 +133,25 @@ Shader "OceanSecrets/WaterSurface"
                     float ndv = saturate(dot(n, V));
                     half fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
                     float3 R = reflect(-V, n);
-                    half3 horizon = half3(0.62, 0.76, 0.84), zenith = half3(0.22, 0.42, 0.68);
-                    half3 sky = lerp(horizon, zenith, saturate(R.y * 1.6));
-                    half sun = pow(saturate(dot(R, mainLight.direction)), 900.0) * 14.0 + pow(saturate(dot(R, mainLight.direction)), 60.0) * 0.25;
-                    sky += sun * mainLight.color;
+                    R.y = abs(R.y);
+                    half3 horizon = half3(0.66, 0.79, 0.88), zenith = half3(0.20, 0.40, 0.70);
+                    half3 sky = lerp(horizon, zenith, saturate(pow(saturate(R.y), 0.6) * 1.5));
+                    // soft cloud variation in the reflection
+                    sky = lerp(sky, half3(0.92, 0.95, 0.98), 0.22 * smoothstep(0.55, 0.85, ValueNoise(R.xz / max(R.y, 0.15) * 0.8 + t * 0.02)));
+                    float rl = saturate(dot(R, mainLight.direction));
+                    half sun = pow(rl, 1400.0) * 14.0 + pow(rl, 180.0) * 0.9 + pow(rl, 24.0) * 0.12;      // glitter + glow around the sun's reflection
+                    // body colour: deeper blue when seen from a steep angle, lighter teal near the crests (sub-surface scatter)
+                    float h = ValueNoise(pw * 0.8 + t * 0.2) * 0.6 + WaveHeight(pw, t) * 0.2;
+                    half sss = smoothstep(0.45, 0.95, h) * saturate(dot(V, -mainLight.direction) * 0.5 + 0.6);
                     half3 body = lerp(_ShallowColor.rgb, _DeepColor.rgb, saturate(1.0 - ndv) * 0.9);
-                    col = lerp(body, sky, saturate(fres * 1.15));
-                    // white caps on the wave crests
-                    float h = WaveHeight(p, t) * 0.5 + 0.5 * fine * (ValueNoise(p * 2.2 + t * 0.3) - 0.5);
-                    half foam = smoothstep(0.62, 0.92, h) * (0.5 + 0.5 * ValueNoise(p * 5.0 - t * 0.4)) * fine;
-                    col = lerp(col, half3(0.9, 0.96, 1.0), foam * 0.55);
-                    alpha = saturate(lerp(_AlphaAbove, 0.98, fres) + sun * 0.1 + foam * 0.5);
+                    body += half3(0.04, 0.22, 0.20) * sss * 0.9;
+                    col = lerp(body, sky, saturate(fres * 1.1));
+                    col += sun * mainLight.color * saturate(0.3 + fres * 3.0);
+                    // foam: broken streaks on crests, fading with distance
+                    float fn = ValueNoise(pw * 3.2 + float2(t * 0.35, -t * 0.2)) * 0.6 + ValueNoise(pw * 8.0 - t * 0.5) * 0.4;
+                    half foam = smoothstep(0.80, 0.98, h * 0.55 + fn * 0.55) * fine;
+                    col = lerp(col, half3(0.92, 0.97, 1.0), foam * 0.6);
+                    alpha = saturate(lerp(_AlphaAbove, 0.99, saturate(fres * 1.4)) + sun * 0.05 + foam * 0.45);
                 }
                 else
                 {
