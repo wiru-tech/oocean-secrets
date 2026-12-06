@@ -147,6 +147,65 @@ namespace OceanSecrets.EditorTools
             return d;
         }
 
+
+        // ---------------------------------------------------------------- props on free floor next to free wall runs
+        static readonly string[] PropRooms = { "Storage", "Generator", "Electrical", "DivePrep", "Oxygen" };
+        static readonly string[] PropPool = { "Props/Prop_Crate3", "Props/Prop_Crate4", "Props/Prop_Barrel_Large", "Props/Prop_Chest", "Props/Prop_Crate3", "Props/Prop_Computer", "Props/Prop_Barrel_Large" };
+
+        static Bounds WorldBounds(GameObject g)
+        {
+            Bounds b = default; bool first = true;
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds); }
+            return b;
+        }
+
+        static bool Blocked(Bounds b, Transform root)
+        {
+            var c = new Bounds(b.center + Vector3.up * 0.06f, b.size - new Vector3(0.04f, 0.12f, 0.04f));
+            foreach (var col in Physics.OverlapBox(c.center, c.extents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) if (col != null && !col.transform.IsChildOf(root)) return true;
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!r.enabled || r.transform.IsChildOf(root)) continue;
+                var rb = r.bounds; if (Mathf.Max(rb.size.x, rb.size.z) > 6f || rb.size.y > 6f) continue;      // walls, floors, ceilings
+                if (rb.Intersects(c) && rb.min.y < c.max.y && rb.size.y > 0.2f) return true;
+            }
+            return false;
+        }
+
+        static int PlaceProps(Transform root, Dictionary<string, Material> mats, Dictionary<string, Dictionary<string, string>> walls)
+        {
+            var rnd = new System.Random(29); int placed = 0; var holder = new GameObject("Props").transform; holder.SetParent(root, false);
+            float floorY = root.TransformPoint(new Vector3(0, Floor, 0)).y;
+            foreach (var rn in PropRooms)
+            {
+                if (!walls.TryGetValue(rn, out var edges)) continue; var room = Rooms[rn]; int inRoom = 0;
+                foreach (var ed in edges)
+                {
+                    EdgeFrame(ed.Key, out var n, out var yaw);
+                    float a0 = ed.Key == "S" || ed.Key == "N" ? room.x : room.z;
+                    foreach (var (lo, hi) in Runs(ed.Value, a0, 1.6f))
+                        for (float a = lo + 0.8f; a < hi - 0.5f && inRoom < 9; a += 2.6f)
+                        {
+                            string rel = PropPool[rnd.Next(PropPool.Length)];
+                            var wp = WallPoint(room, ed.Key, a, 0.55f); wp.y = Floor;
+                            float jitter = (float)(rnd.NextDouble() - 0.5) * 12f;
+                            var go = Place(holder, mats, rel, wp, (rel.Contains("Computer") || rel.Contains("Chest") ? yaw + 90f : yaw) + jitter, rel.Contains("Barrel") ? Vector3.one * 1.5f : (Vector3?)null);
+                            if (go == null) continue;
+                            var b = WorldBounds(go); go.transform.position += new Vector3(0, floorY - b.min.y, 0); b = WorldBounds(go);
+                            Physics.SyncTransforms();
+                            if (Blocked(b, root)) { Object.DestroyImmediate(go); continue; }
+                            var bc = go.AddComponent<BoxCollider>(); bc.center = go.transform.InverseTransformPoint(b.center); bc.size = new Vector3(b.size.x / go.transform.lossyScale.x, b.size.y / go.transform.lossyScale.y, b.size.z / go.transform.lossyScale.z);
+                            go.name = "Prop_" + rn + "_" + placed; placed++; inRoom++;
+                            if (rel.Contains("Crate") && rnd.NextDouble() < 0.5)         // a smaller crate on top
+                            {
+                                var top = Place(holder, mats, "Props/Prop_Crate4", go.transform.position, yaw + (float)rnd.NextDouble() * 40f, Vector3.one * 0.7f);
+                                if (top != null) { var tb = WorldBounds(top); top.transform.position += new Vector3(0, b.max.y - tb.min.y, 0); top.name = "Prop_" + rn + "_top" + placed; }
+                            }
+                        }
+                }
+            }
+            return placed;
+        }
         public static string Run()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "[ArtStep29] stop Play mode first";
@@ -181,6 +240,7 @@ namespace OceanSecrets.EditorTools
                     }
                 }
             }
+            props = PlaceProps(root, mats, walls);
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             return "[ArtStep29] kit panels " + panels + " props " + props;
         }
