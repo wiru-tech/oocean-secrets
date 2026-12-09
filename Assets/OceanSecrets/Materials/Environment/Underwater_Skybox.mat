@@ -27,10 +27,10 @@ Material:
     m_Floats:
     - _AboveWater: 0
     m_Colors:
-    - _BottomColor: {r: 0.025925, g: 0.149525, b: 0.19097501, a: 0.45}
-    - _HorizonColor: {r: 0.05761111, g: 0.33227777, b: 0.42438892, a: 1}
+    - _BottomColor: {r: 0.03525935, g: 0.13434198, b: 0.17218034, a: 0.45}
+    - _HorizonColor: {r: 0.07835411, g: 0.29853776, b: 0.382623, a: 1}
     - _SurfaceHorizon: {r: 0.78, g: 0.88, b: 0.95, a: 1}
     - _SurfaceTop: {r: 0.27999997, g: 0.52, b: 0.86, a: 1}
-    - _TopColor: {r: 0.2053278, g: 0.48759446, b: 0.58207226, a: 1}
+    - _TopColor: {r: 0.21984789, g: 0.46397644, b: 0.5528361, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
